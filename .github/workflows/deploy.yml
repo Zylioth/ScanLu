@@ -6,6 +6,7 @@ on:
     # Docs and screenshots do not change the build, so they skip the deploy.
     paths-ignore:
       - 'screenshots/**'
+      - 'docs/**'
       - '**.md'
   workflow_dispatch:
 

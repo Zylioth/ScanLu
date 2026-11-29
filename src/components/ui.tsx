@@ -300,19 +300,25 @@ export function Sheet({
         className="relative max-h-[92dvh] overflow-y-auto rounded-t-[var(--radius-lg)] bg-panel shadow-[var(--shadow-lift)] outline-none"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-hairline bg-panel/95 px-4 py-3 backdrop-blur">
-          <div className="mx-auto h-1 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden="true" />
-          <h2 id={titleId} className="text-xl">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="grid size-10 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-ink/6"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
+        <div className="sticky top-0 z-10 border-b border-hairline bg-panel/95 backdrop-blur">
+          {/* Own row, so the handle is centred on the sheet instead of being
+              pushed around by the title and the close button. */}
+          <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+            <div className="h-1 w-10 rounded-full bg-ink/15" />
+          </div>
+          <div className="flex items-center gap-3 px-4 pt-1 pb-3">
+            <h2 id={titleId} className="min-w-0 flex-1 truncate text-xl">
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="grid size-10 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-ink/6"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
         <div className="px-4 pt-4 pb-6">{children}</div>
         {footer ? (
