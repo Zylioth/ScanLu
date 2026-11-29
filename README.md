@@ -200,3 +200,17 @@ guest cannot read another guest's order or escape the limits.
 
 No payments, no history export, no web push, and no per-admin attribution on the
 board. `DECISIONS.md` records what was chosen and why.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). Take it, change it, run your own open house with
+it, sell it if you want.
+
+The licence asks one thing: keep the copyright notice with copies of the code.
+Beyond that, if you build on this, a link back to this repo is appreciated but
+not required.
+
+It is built on React, Vite, Tailwind CSS, Supabase and lucide icons, all under
+their own licences. The typefaces are Fraunces, Instrument Sans and IBM Plex
+Mono, served through Fontsource under the SIL Open Font License.
+
