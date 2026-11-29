@@ -26,6 +26,9 @@ dist-ssr
 # local env
 .env.local
 .env
+# The browser checks temporarily rename .env.local to this while they run in
+# demo mode. It holds the same keys, so it must never be committable.
+.env.local.*
 
 # playwright
 /test-results
