@@ -33,6 +33,10 @@ dist-ssr
 # playwright
 /test-results
 
+# Browser check output. Every run rewrites these, and a stale shot that no
+# longer matches the UI is worse than no shot, so they stay on the machine.
+screenshots/
+
 
 # local playwright temp profile
 .tmp/

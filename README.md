@@ -172,7 +172,7 @@ way for the live site to stop showing real orders.
 | `npm run icons` | Regenerate PWA icons from the script |
 | `npm run build:pages` | Build for the `/ScanLu/` subpath, with the `404.html` fallback |
 | `node scripts/serve-pages.mjs` | Serve `dist` the way GitHub Pages does, for local checks |
-| `node scripts/smoke.mjs` | Real Chrome click-through of the guest and admin flows, writes `screenshots/` |
+| `node scripts/smoke.mjs` | Real Chrome click-through of the guest and admin flows, writes `screenshots/` which git ignores |
 | `node scripts/realtime.mjs` | Two tabs, one browser: proves orders, status changes and collection sync with no reload |
 | `node scripts/checks.mjs` | Dark theme, Bahasa Melayu, 320px phone, keyboard focus, pause toggle, A5 and A4 print sizing |
 | `node scripts/a11y-check.mjs` | WCAG contrast for every token pair the UI renders |
