@@ -207,7 +207,7 @@ export function ItemSheet({
                       )}
                     >
                       {optionLabel(group, option.id, language)}
-                      {option.price_delta > 0 ? (
+                      {option.price_delta > 0 && !freeMode ? (
                         <span className={cx('font-mono text-xs font-medium', active ? 'text-cream-50/85' : 'text-ink-muted')}>
                           +{formatMoney(option.price_delta)}
                         </span>

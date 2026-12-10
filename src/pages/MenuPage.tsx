@@ -64,19 +64,19 @@ function MenuItemRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
             <span className="text-lg leading-tight font-bold text-ink">{name}</span>
-            <span
-              className="mb-1 min-w-3 flex-1 self-end border-b-[1.5px] border-dotted border-hairline"
-              aria-hidden="true"
-            />
+            {/* At a free event there is no price, so no leader and no chip: the
+                name is all the row needs to say. */}
             {!freeMode ? (
-              <span className="tnum shrink-0 font-mono text-[0.9375rem] font-medium text-ink">
-                {formatMoney(item.price)}
-              </span>
-            ) : (
-              <Chip tone="gold" className="shrink-0">
-                {t('menu.free')}
-              </Chip>
-            )}
+              <>
+                <span
+                  className="mb-1 min-w-3 flex-1 self-end border-b-[1.5px] border-dotted border-hairline"
+                  aria-hidden="true"
+                />
+                <span className="tnum shrink-0 font-mono text-[0.9375rem] font-medium text-ink">
+                  {formatMoney(item.price)}
+                </span>
+              </>
+            ) : null}
           </span>
           {description ? (
             <span className="mt-0.5 block truncate text-[0.8125rem] text-ink-muted">{description}</span>

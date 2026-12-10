@@ -216,16 +216,14 @@ export function AdminNewOrder() {
       )}
       {desktop ? (
         <div className="space-y-3 border-t-[1.5px] border-ink p-3.5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-sm text-ink-muted">
-              {freeMode ? t("menu.free") : t("cart.total")}
-            </span>
-            {freeMode ? null : (
+          {freeMode ? null : (
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-ink-muted">{t("cart.total")}</span>
               <span className="tnum font-mono text-xl font-medium text-ink">
                 {formatMoney(total)}
               </span>
-            )}
-          </div>
+            </div>
+          )}
           {overCap ? (
             <p className="text-xs font-medium text-danger">
               {t("manual.cupLimit", { count: maxPerOrder })}
@@ -349,11 +347,11 @@ export function AdminNewOrder() {
                                   ? item.name_ms
                                   : item.name_en}
                               </p>
-                              <p className="tnum text-xs text-ink-muted">
-                                {freeMode
-                                  ? t("menu.free")
-                                  : formatMoney(item.price)}
-                              </p>
+                              {freeMode ? null : (
+                                <p className="tnum text-xs text-ink-muted">
+                                  {formatMoney(item.price)}
+                                </p>
+                              )}
                             </div>
                             {soldOut ? (
                               <Chip tone="muted">{t("menu.soldOut")}</Chip>

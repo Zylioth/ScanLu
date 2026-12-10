@@ -54,6 +54,11 @@
   --color-canvas: #f0f0ed;
   --color-panel: #ffffff;
   --color-panel-2: #e4e4e0;
+  /* The ticket is paper in both themes. It takes ink text (cocoa-900), which is
+     fixed, so its background must be fixed too: panel flips dark in dark mode,
+     which left ink on a dark slip. */
+  --color-paper: #ffffff;
+  --color-paper-danger: #c8412b;
   --color-ink: #141414;
   --color-ink-muted: #55554f;
   --color-hairline: #bdbdb6;

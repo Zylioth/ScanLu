@@ -129,7 +129,7 @@ export function Ticket({
         </div>
       ) : null}
       {cancelled ? (
-        <p className="text-sm font-bold text-danger">{t('ticket.cancelled')}</p>
+        <p className="text-sm font-bold text-paper-danger">{t('ticket.cancelled')}</p>
       ) : (
         <>
           <StatusStepper status={order.status} />

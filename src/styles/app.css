@@ -14,7 +14,7 @@
 }
 
 .ticket-paper {
-  background: var(--color-panel);
+  background: var(--color-paper);
   color: var(--color-cocoa-900);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   padding: 1.25rem 1.25rem 1rem;
@@ -23,12 +23,18 @@
 /* The torn edge. Teeth point down under the top half, up on the bottom half. */
 .ticket-edge {
   height: 10px;
-  background: conic-gradient(from -45deg at bottom, transparent, var(--color-panel) 1deg 89deg, transparent 90deg) 0 0 / 14px 100%;
+  background: conic-gradient(from -45deg at bottom, transparent, var(--edge, var(--color-panel)) 1deg 89deg, transparent 90deg) 0 0 / 14px 100%;
 }
 
 .ticket-edge-top {
   height: 10px;
-  background: conic-gradient(from 135deg at top, transparent, var(--color-panel) 1deg 89deg, transparent 90deg) 0 0 / 14px 100%;
+  background: conic-gradient(from 135deg at top, transparent, var(--edge, var(--color-panel)) 1deg 89deg, transparent 90deg) 0 0 / 14px 100%;
+}
+
+/* Inside a ticket the torn edge is paper, not panel, so it matches the slip. */
+.ticket .ticket-edge,
+.ticket .ticket-edge-top {
+  --edge: var(--color-paper);
 }
 
 .ticket-paper-bottom {

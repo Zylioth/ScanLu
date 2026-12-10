@@ -82,9 +82,7 @@ function OrderCard({
               {t('admin.walkIn')}
             </span>
           ) : null}
-          {order.payment_method === 'free' ? (
-            <Chip tone="gold">{t('admin.free')}</Chip>
-          ) : (
+          {order.payment_method === 'free' ? null : (
             <Chip tone={order.payment_status === 'paid' ? 'success' : 'neutral'}>
               {order.payment_method === 'cash' ? t('admin.cash') : t('admin.transfer')}
               {order.payment_status === 'paid' ? ` · ${t('admin.paid')}` : ''}
@@ -120,7 +118,10 @@ function OrderCard({
           {order.payment_method !== 'free' ? <span className="tnum">{formatMoney(order.total)}</span> : null}
         </div>
 
-        <div className="mt-3 flex gap-2">
+        {/* A ready card has three controls. In a narrow column they cannot share
+            one row, so Collected takes the full row and Ring again and Cancel
+            split the one below instead of spilling out of the card. */}
+        <div className={cx('mt-3 flex gap-2', isReady && 'flex-wrap')}>
           <Button
             size="lg"
             fullWidth
@@ -136,7 +137,7 @@ function OrderCard({
               variant="secondary"
               onClick={onRing}
               aria-label={t('admin.ringAgain')}
-              className="w-14 shrink-0 px-0"
+              className="min-w-14 flex-1 px-0"
             >
               <BellRing className="size-5 shrink-0" aria-hidden="true" />
             </Button>
@@ -145,7 +146,10 @@ function OrderCard({
             type="button"
             onClick={onCancel}
             aria-label={t('admin.cancelOrder')}
-            className="grid w-14 shrink-0 place-items-center rounded-[var(--radius-md)] border-[1.5px] border-hairline text-ink-muted hover:border-danger hover:text-danger"
+            className={cx(
+              'grid min-h-13 place-items-center rounded-[var(--radius-md)] border-[1.5px] border-hairline text-ink-muted hover:border-danger hover:text-danger',
+              isReady ? 'min-w-14 flex-1' : 'w-14 shrink-0',
+            )}
           >
             <Trash2 className="size-5" aria-hidden="true" />
           </button>
@@ -260,19 +264,19 @@ export function AdminBoard() {
   return (
     <div className="px-5 pb-6">
       {orders.loading && !orders.data ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 min-[720px]:grid-cols-3 lg:gap-5">
           {[0, 1, 2].map((index) => (
             <Skeleton key={index} className="h-72 w-full" />
           ))}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 min-[720px]:grid-cols-3 lg:gap-5">
           {COLUMNS.map((column) => {
             const columnOrders = all
               .filter((o) => o.status === column.status)
               .sort((a, b) => new Date(a.placed_at).getTime() - new Date(b.placed_at).getTime())
             return (
-              <section key={column.status} className="board-column lg:max-h-[calc(100dvh-11rem)]">
+              <section key={column.status} className="board-column min-[720px]:max-h-[calc(100dvh-11rem)]">
                 <header
                   className={cx(
                     'flex items-baseline gap-2 border-b-[3px] pb-1.5',

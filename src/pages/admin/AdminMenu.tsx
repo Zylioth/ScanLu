@@ -226,8 +226,10 @@ export function AdminMenu() {
                       {i18n.language === 'ms' ? item.name_ms : item.name_en}
                     </p>
                     <p className="text-xs text-ink-muted">
-                      {freeMode ? t('admin.free') : formatMoney(item.price)}
-                      {item.available_units !== null ? ` · ${item.available_units} left` : ''}
+                      {freeMode ? '' : formatMoney(item.price)}
+                      {item.available_units !== null
+                        ? `${freeMode ? '' : ' · '}${item.available_units} left`
+                        : ''}
                     </p>
                   </div>
                   <button

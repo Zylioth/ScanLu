@@ -8,7 +8,7 @@ import { getBackend } from '../lib/backend'
 import { describeOrderError } from '../lib/errors'
 import { unlockAudio } from '../lib/audio'
 import { formatMoney } from '../lib/format'
-import { Banner, Button, Field, Stepper, cx } from '../components/ui'
+import { Banner, Button, Field, Stepper } from '../components/ui'
 import { EmptyCupArt } from '../components/Illustrations'
 
 export function CartPage() {
@@ -223,12 +223,14 @@ export function CartPage() {
           {left !== null ? ` ${t('cart.limitLeft', { count: left })}` : ''}
         </p>
         <div className="flex items-center gap-4">
-          <div>
-            <p className="text-[0.8125rem] text-ink-muted">{t('cart.total')}</p>
-            <p className={cx('tnum font-mono text-[1.625rem] leading-none font-medium tracking-[-0.03em] text-ink', freeMode && 'text-lg')}>
-              {freeMode ? t('menu.free') : formatMoney(total)}
-            </p>
-          </div>
+          {!freeMode ? (
+            <div>
+              <p className="text-[0.8125rem] text-ink-muted">{t('cart.total')}</p>
+              <p className="tnum font-mono text-[1.625rem] leading-none font-medium tracking-[-0.03em] text-ink">
+                {formatMoney(total)}
+              </p>
+            </div>
+          ) : null}
           <Button
             variant="accent"
             size="lg"
