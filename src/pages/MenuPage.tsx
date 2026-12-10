@@ -1,24 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Clock, Info, PauseCircle, Plus, Ticket as TicketIcon } from 'lucide-react'
+import { ArrowRight, Info, Plus } from 'lucide-react'
 import { useMenu, useMyActiveOrders, usePublicStatus } from '../lib/hooks'
 import { cartCupCount, useCart } from '../lib/store'
 import type { MenuItemView } from '../lib/types'
 import { formatMoney } from '../lib/format'
 import { Banner, Button, Chip, Skeleton, cx } from '../components/ui'
-import { CupArt, ItemSheet } from '../components/ItemSheet'
+import { ItemSheet } from '../components/ItemSheet'
 import { WelcomeCard } from '../components/WelcomeCard'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { HostNotice } from '../components/HostNotice'
 import { StatusChip } from '../components/StatusChip'
 
-const TINTS = ['#12664A', '#B07A18', '#2F6FB3', '#8A5A3B']
-
-function MenuItemCard({
+function MenuItemRow({
   item,
   freeMode,
-  tintIndex,
   onOpen,
   disabled,
   remainingCups,
@@ -26,7 +23,6 @@ function MenuItemCard({
 }: {
   item: MenuItemView
   freeMode: boolean
-  tintIndex: number
   onOpen: () => void
   disabled: boolean
   remainingCups: number | null
@@ -35,47 +31,44 @@ function MenuItemCard({
   const { t, i18n } = useTranslation()
   const language = i18n.language
   const name = language === 'ms' ? item.name_ms : item.name_en
+  const description = language === 'ms' ? item.description_ms : item.description_en
   const soldOut = item.available_units !== null && item.available_units <= 0
   const lowStock = item.available_units !== null && item.available_units > 0 && item.available_units <= 3
   const limitReached = remainingCups !== null && remainingCups <= 0
   const blocked = soldOut || disabled || limitReached
-  const tint = TINTS[tintIndex % TINTS.length]
 
   return (
-    <div className="relative">
+    <li className="flex items-center gap-3 border-t-[1.5px] border-dotted border-hairline py-3">
       <button
         type="button"
         onClick={onOpen}
         disabled={blocked}
-        className={cx(
-          // Text stays at full contrast when unavailable; only the photo and the
-          // chip row carry the state, so nothing drops below WCAG AA.
-          'flex w-full items-center gap-3 rounded-[var(--radius-md)] border border-hairline bg-panel p-3 text-left transition-colors',
-          blocked ? 'border-dashed' : 'hover:border-brand-500/50 hover:bg-panel-2/50',
-        )}
+        // Text stays at full contrast when unavailable. The state is carried by
+        // the missing add button and the chips, so nothing drops below WCAG AA.
+        className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
       >
-        <div className="size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-panel-2">
-          {item.image_url ? (
-            <img
-              src={item.image_url}
-              alt=""
-              width={1200}
-              height={900}
-              loading="lazy"
-              className={cx('size-full object-cover', soldOut && 'grayscale opacity-70')}
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt=""
+            width={1200}
+            height={900}
+            loading="lazy"
+            className={cx(
+              'size-12 shrink-0 rounded-[var(--radius-sm)] object-cover',
+              soldOut && 'grayscale opacity-70',
+            )}
+          />
+        ) : null}
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline gap-2">
+            <span className="text-lg leading-tight font-bold text-ink">{name}</span>
+            <span
+              className="mb-1 min-w-3 flex-1 self-end border-b-[1.5px] border-dotted border-hairline"
+              aria-hidden="true"
             />
-          ) : (
-            <CupArt
-              className={cx('size-full', soldOut && 'opacity-50 grayscale')}
-              tint={tint}
-            />
-          )}
-        </div>
-        <div className="mr-11 min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <h3 className="min-w-0 grow basis-24 font-display text-base leading-tight font-semibold text-ink">{name}</h3>
             {!freeMode ? (
-              <span className="tnum shrink-0 text-sm font-medium text-ink-muted">
+              <span className="tnum shrink-0 font-mono text-[0.9375rem] font-medium text-ink">
                 {formatMoney(item.price)}
               </span>
             ) : (
@@ -83,12 +76,12 @@ function MenuItemCard({
                 {t('menu.free')}
               </Chip>
             )}
-          </div>
-          {/* No description here on purpose: the list is for choosing quickly, and
-              the full text is one tap away in the sheet that opens to order. The
-              chip row only exists when there is something to say. */}
+          </span>
+          {description ? (
+            <span className="mt-0.5 block truncate text-[0.8125rem] text-ink-muted">{description}</span>
+          ) : null}
           {soldOut || lowStock || limitReached ? (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <span className="mt-1.5 flex flex-wrap gap-1.5">
               {soldOut ? <Chip tone="muted">{t('menu.soldOut')}</Chip> : null}
               {lowStock && !soldOut ? (
                 <Chip tone="warning">{t('menu.onlyLeft', { count: item.available_units })}</Chip>
@@ -96,21 +89,21 @@ function MenuItemCard({
               {limitReached && !soldOut ? (
                 <Chip tone="info">{t('cart.limitPerOrder', { count: maxPerOrder })}</Chip>
               ) : null}
-            </div>
+            </span>
           ) : null}
-        </div>
+        </span>
       </button>
       {!blocked ? (
         <button
           type="button"
           onClick={onOpen}
           aria-label={t('menu.addNamed', { name })}
-          className="absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-brand-700 text-cream-50 transition-colors hover:bg-brand-800 active:scale-95"
+          className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-brand-700 text-cream-50 ring-1 ring-ink/25 transition-colors hover:bg-brand-800 active:scale-95"
         >
-          <Plus className="size-5" aria-hidden="true" />
+          <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
         </button>
       ) : null}
-    </div>
+    </li>
   )
 }
 
@@ -162,22 +155,39 @@ export function MenuPage() {
   }, [categories, items.length])
 
   const primaryActive = activeOrders.data?.[0] ?? null
+  const freeMode = status.data?.free_mode ?? false
+  const cartTotal = cart.lines.reduce((sum, line) => sum + line.unitPrice * line.qty, 0)
+  const name = (category: { name_en: string; name_ms: string }) =>
+    i18n.language === 'ms' ? category.name_ms : category.name_en
 
   return (
     <div className="min-h-dvh bg-canvas pb-32">
-      <header className="sticky top-0 z-30 border-b border-hairline bg-canvas/92 backdrop-blur-md">
-        <div className="flex items-center justify-between gap-3 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2">
-          <div className="min-w-0">
-            <h1 className="truncate font-display text-xl leading-tight font-semibold text-ink">
-              {status.data?.event_name ?? t('menu.title')}
-            </h1>
-            <p className="hidden text-xs text-ink-muted min-[400px]:block">{t('app.tagline')}</p>
-          </div>
-          <LanguageToggle />
+      <header className="sticky top-0 z-30">
+        <div className="flex items-center justify-between gap-3 bg-cocoa-900 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 text-white">
+          <h1 className="min-w-0 truncate text-[1.625rem] leading-tight font-extrabold tracking-[-0.03em]">
+            {status.data?.event_name ?? t('menu.title')}
+          </h1>
+          <LanguageToggle onDark />
         </div>
-
+        {status.data && !ordersClosed ? (
+          <div className="flex items-center justify-between gap-3 bg-brand-500 px-4 py-2.5 font-mono text-[0.8125rem] font-medium text-cocoa-900">
+            <span>
+              {status.data.queue_cups > 0
+                ? t('menu.queue', { count: status.data.queue_cups })
+                : t('ticket.etaSoon')}
+            </span>
+            <span>
+              {status.data.wait_minutes > 0
+                ? t('menu.wait', { count: status.data.wait_minutes })
+                : t('ticket.etaSoon')}
+            </span>
+          </div>
+        ) : null}
         {categories.length > 1 ? (
-          <nav aria-label={t('menu.title')} className="scrollbar-none flex gap-2 overflow-x-auto px-4 pb-2.5">
+          <nav
+            aria-label={t('menu.title')}
+            className="scrollbar-none flex gap-2 overflow-x-auto bg-canvas px-4 pt-3 pb-2"
+          >
             {categories.map((category) => {
               const active = activeCategory === category.id
               return (
@@ -190,15 +200,15 @@ export function MenuPage() {
                     element?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }}
                   className={cx(
-                    // 44px tall, not 36: this is the main way to move around the
-                    // menu on a phone, and a thumb is not a cursor.
-                    'min-h-11 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors',
+                    // 44px tall: this is the main way to move around the menu on
+                    // a phone, and a thumb is not a cursor.
+                    'min-h-11 shrink-0 rounded-[var(--radius-md)] px-4 text-[0.9375rem] font-bold whitespace-nowrap transition-colors',
                     active
-                      ? 'bg-brand-700 text-cream-50'
-                      : 'bg-panel text-ink-muted ring-1 ring-hairline hover:text-ink',
+                      ? 'bg-brand-700 text-cream-50 ring-1 ring-ink/25'
+                      : 'border-[1.5px] border-ink text-ink hover:bg-ink/6',
                   )}
                 >
-                  {i18n.language === 'ms' ? category.name_ms : category.name_en}
+                  {name(category)}
                 </button>
               )
             })}
@@ -209,26 +219,27 @@ export function MenuPage() {
       <HostNotice />
 
       {!ordersClosed && status.data?.banner ? (
-        <Banner tone="gold" icon={<Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}>
-          {status.data.banner}
-        </Banner>
+        <div className="mt-3">
+          <Banner tone="gold" icon={<Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}>
+            {status.data.banner}
+          </Banner>
+        </div>
       ) : null}
 
-      <main className="mx-auto w-full max-w-2xl px-4 pt-4 md:max-w-3xl">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-3 md:max-w-3xl">
         {primaryActive ? (
           <Link
             to={`/ticket/${primaryActive.id}`}
-            className="mb-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-brand-500/30 bg-brand-700 p-3.5 text-cream-50 shadow-[var(--shadow-card)]"
+            className="mb-4 flex items-center gap-3 rounded-[var(--radius-sm)] bg-cocoa-900 p-3.5 text-white"
           >
-            <TicketIcon className="size-6 shrink-0 text-gold-300" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-gold-300">{t('menu.yourTicket')}</p>
-              <p className="tnum font-display text-lg leading-tight font-semibold">
+              <p className="font-mono text-xs text-white/75">{t('menu.yourTicket')}</p>
+              <p className="tnum font-mono text-2xl leading-tight font-medium tracking-[-0.04em] text-brand-500">
                 {primaryActive.display_number}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <StatusChip status={primaryActive.status} className="bg-white/15 text-cream-50" />
+              <StatusChip status={primaryActive.status} className="bg-white text-cocoa-900" />
               <ArrowRight className="size-4" aria-hidden="true" />
             </div>
           </Link>
@@ -237,63 +248,42 @@ export function MenuPage() {
         {ordersClosed ? (
           <section
             aria-live="polite"
-            className="mb-4 overflow-hidden rounded-[var(--radius-lg)] bg-brand-900 p-5 text-cream-50 shadow-[var(--shadow-card)]"
+            className="mb-4 rounded-[var(--radius-sm)] bg-brand-500 p-5 text-cocoa-900"
           >
-            <div className="flex items-start gap-3.5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold-300/15 text-gold-300">
-                <PauseCircle className="size-6" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="font-display text-2xl leading-tight">{t('menu.paused')}</h2>
-                <p className="mt-1.5 text-sm leading-snug text-cream-50/85">
-                  {status.data?.banner || t('menu.pausedBody')}
-                </p>
-                <p className="mt-2.5 text-xs text-gold-300">{t('menu.closedBrowse')}</p>
-              </div>
-            </div>
+            <h2 className="text-[2.5rem] leading-none font-extrabold tracking-[-0.035em]">{t('menu.paused')}</h2>
+            <p className="mt-3 text-lg leading-snug font-bold">{status.data?.banner || t('menu.pausedBody')}</p>
+            <p className="mt-3 border-t-[1.5px] border-dotted border-cocoa-900 pt-2.5 text-sm font-medium">
+              {t('menu.closedBrowse')}
+            </p>
           </section>
-        ) : null}
-
-        {status.data && !ordersClosed ? (
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <Chip tone="neutral" icon={<Clock className="size-3.5" aria-hidden="true" />}>
-              {status.data.wait_minutes > 0
-                ? t('menu.wait', { count: status.data.wait_minutes })
-                : t('ticket.etaSoon')}
-            </Chip>
-            {status.data.queue_cups > 0 ? (
-              <Chip tone="neutral">{t('menu.queue', { count: status.data.queue_cups })}</Chip>
-            ) : null}
-          </div>
         ) : null}
 
         {menu.loading && !menu.data ? (
           <div className="space-y-3">
             {[0, 1, 2, 3].map((index) => (
-              <div key={index} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-hairline bg-panel p-3">
-                <Skeleton className="size-20 shrink-0" />
+              <div key={index} className="flex items-center gap-3 rounded-[var(--radius-sm)] bg-panel p-3">
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-1/2" />
                   <Skeleton className="h-3 w-4/5" />
-                  <Skeleton className="h-3 w-1/3" />
                 </div>
+                <Skeleton className="size-11 shrink-0" />
               </div>
             ))}
           </div>
         ) : menu.error ? (
-          <div className="rounded-[var(--radius-md)] border border-hairline bg-panel p-6 text-center">
-            <p className="font-medium text-ink">{t('error.NETWORK')}</p>
+          <div className="rounded-[var(--radius-sm)] bg-panel p-6 text-center">
+            <p className="font-bold text-ink">{t('error.NETWORK')}</p>
             <Button variant="secondary" className="mt-3" onClick={menu.refresh}>
               {t('common.retry')}
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-dashed border-hairline bg-panel p-8 text-center">
-            <p className="font-display text-lg text-ink">{t('menu.emptyMenu')}</p>
+          <div className="rounded-[var(--radius-sm)] border-2 border-dashed border-hairline bg-panel p-8 text-center">
+            <p className="text-lg font-extrabold text-ink">{t('menu.emptyMenu')}</p>
             <p className="mt-1 text-sm text-ink-muted">{t('menu.emptyMenuBody')}</p>
           </div>
         ) : (
-          <div className="space-y-7">
+          <div className="space-y-6">
             {categories.map((category) => {
               const categoryItems = itemsByCategory.get(category.id) ?? []
               if (categoryItems.length === 0) return null
@@ -305,27 +295,34 @@ export function MenuPage() {
                     if (element) sectionRefs.current.set(category.id, element)
                     else sectionRefs.current.delete(category.id)
                   }}
-                  className="scroll-mt-32"
+                  className="scroll-mt-40"
                 >
-                  <h2 className="mb-2.5 text-base font-semibold text-ink">
-                    {i18n.language === 'ms' ? category.name_ms : category.name_en}
-                  </h2>
-                  {/* Two columns only when there is room for two readable cards;
-                      below that this is one full width stack. */}
-                  <div className="grid gap-2.5 md:grid-cols-2">
-                    {categoryItems.map((item, index) => (
-                      <MenuItemCard
-                        key={item.id}
-                        item={item}
-                        freeMode={status.data?.free_mode ?? false}
-                        tintIndex={index}
-                        onOpen={() => setOpenItem(item)}
-                        disabled={ordersClosed}
-                        remainingCups={status.data?.person_remaining ?? null}
-                        maxPerOrder={status.data?.max_cups_per_order ?? 2}
-                      />
-                    ))}
+                  <div
+                    className={cx(
+                      'rounded-t-[var(--radius-sm)] bg-panel px-4 pt-3',
+                      ordersClosed && 'outline-2 -outline-offset-2 outline-dashed outline-ink-muted',
+                    )}
+                  >
+                    <h2 className="font-mono text-[0.8125rem] font-normal tracking-normal text-ink-muted">
+                      {name(category)}
+                    </h2>
+                    {/* Two columns only when there is room for two readable rows;
+                        below that this is one full width list. */}
+                    <ul className="md:grid md:grid-cols-2 md:gap-x-8">
+                      {categoryItems.map((item) => (
+                        <MenuItemRow
+                          key={item.id}
+                          item={item}
+                          freeMode={freeMode}
+                          onOpen={() => setOpenItem(item)}
+                          disabled={ordersClosed}
+                          remainingCups={status.data?.person_remaining ?? null}
+                          maxPerOrder={status.data?.max_cups_per_order ?? 2}
+                        />
+                      ))}
+                    </ul>
                   </div>
+                  <div className="ticket-edge" aria-hidden="true" />
                 </section>
               )
             })}
@@ -335,14 +332,9 @@ export function MenuPage() {
 
       {ordersClosed ? (
         <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-2xl px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:max-w-3xl">
-          <div className="flex items-center gap-2.5 rounded-[var(--radius-lg)] bg-brand-900 px-4 py-3 text-cream-50 shadow-[var(--shadow-lift)]">
-            <PauseCircle className="size-5 shrink-0 text-gold-300" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">{t('menu.paused')}</p>
-              {status.data?.banner ? (
-                <p className="truncate text-xs text-cream-50/75">{status.data.banner}</p>
-              ) : null}
-            </div>
+          <div className="flex items-center justify-center gap-2.5 rounded-[var(--radius-md)] bg-cocoa-900 px-4 py-4 text-white">
+            <span className="size-2.5 shrink-0 bg-brand-500" aria-hidden="true" />
+            <p className="text-base font-bold">{t('menu.paused')}</p>
           </div>
         </div>
       ) : cups > 0 ? (
@@ -353,18 +345,12 @@ export function MenuPage() {
           <button
             type="button"
             onClick={() => navigate('/cart')}
-            className="flex w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-brand-700 px-4 py-3.5 text-cream-50 shadow-[var(--shadow-lift)] transition-transform active:scale-[0.99]"
+            className="flex h-15 w-full items-center justify-between gap-3 rounded-[var(--radius-md)] bg-brand-500 px-5 text-cocoa-900 shadow-[var(--shadow-lift)] transition-transform active:scale-[0.99]"
           >
-            <span className="flex items-center gap-2 text-base font-semibold">
-              <span className="tnum grid size-7 place-items-center rounded-full bg-gold-300 text-cocoa-900 text-sm font-bold">
-                {cups}
-              </span>
-              {t('menu.viewOrder', { count: cups })}
-            </span>
-            <span className="flex items-center gap-1.5 text-sm font-medium text-gold-300">
-              {t('menu.viewOrderAction')}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </span>
+            <span className="text-[1.0625rem] font-extrabold">{t('menu.viewOrder', { count: cups })}</span>
+            {!freeMode ? (
+              <span className="tnum font-mono text-[1.0625rem] font-medium">{formatMoney(cartTotal)}</span>
+            ) : null}
           </button>
         </div>
       ) : null}
@@ -374,7 +360,7 @@ export function MenuPage() {
         groups={groups}
         open={openItem !== null}
         onClose={() => setOpenItem(null)}
-        freeMode={status.data?.free_mode ?? false}
+        freeMode={freeMode}
         maxQty={status.data?.max_cups_per_order ?? 2}
         remainingCups={status.data?.person_remaining ?? null}
         onAdd={({ qty, optionIds, unitPrice }) => {

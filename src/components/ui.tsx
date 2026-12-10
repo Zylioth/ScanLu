@@ -16,21 +16,24 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 /* Button                                                                      */
 /* -------------------------------------------------------------------------- */
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold'
+type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger' | 'gold'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
+const accentClass = 'bg-brand-500 text-cocoa-900 hover:brightness-95 active:brightness-90'
+
 const variantClass: Record<ButtonVariant, string> = {
-  primary:
-    'bg-brand-700 text-cream-50 shadow-[0_1px_0_rgba(255,255,255,0.12)_inset] hover:bg-brand-800 active:bg-brand-900',
-  secondary:
-    'border border-brand-700/60 text-brand-700 bg-transparent hover:bg-brand-700/8 active:bg-brand-700/14',
-  gold: 'bg-gold-500 text-cocoa-900 hover:bg-gold-300 active:bg-gold-500',
+  // Ink: the ordinary action. The faint ring keeps it visible on the dark theme.
+  primary: 'bg-brand-700 text-cream-50 ring-1 ring-ink/25 hover:bg-brand-800 active:bg-brand-900',
+  // Signal orange: the one action a screen is for (Place order, Add to order).
+  accent: accentClass,
+  secondary: 'border-[1.5px] border-ink text-ink bg-transparent hover:bg-ink/6 active:bg-ink/10',
+  gold: accentClass,
   ghost: 'text-ink bg-transparent hover:bg-ink/6 active:bg-ink/10',
   danger: 'bg-danger text-white hover:brightness-95 active:brightness-90',
 }
 
 const sizeClass: Record<ButtonSize, string> = {
-  sm: 'h-10 px-3.5 text-sm gap-1.5 rounded-[var(--radius-sm)]',
+  sm: 'h-10 px-3.5 text-sm gap-1.5 rounded-[var(--radius-md)]',
   md: 'h-12 px-5 text-base gap-2 rounded-[var(--radius-md)]',
   lg: 'h-14 px-6 text-lg gap-2.5 rounded-[var(--radius-md)]',
 }
@@ -58,7 +61,7 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center font-medium transition-[background-color,transform,filter] duration-150',
+        'inline-flex items-center justify-center font-extrabold tracking-[-0.01em] transition-[background-color,transform,filter] duration-150',
         'active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100',
         variantClass[variant],
         sizeClass[size],
@@ -93,9 +96,9 @@ type ChipTone = 'neutral' | 'gold' | 'success' | 'warning' | 'danger' | 'info' |
 
 const toneClass: Record<ChipTone, string> = {
   neutral: 'bg-ink/6 text-ink',
-  gold: 'bg-gold-300/40 text-cocoa-900',
+  gold: 'bg-brand-500 text-cocoa-900',
   success: 'bg-success/14 text-success-ink',
-  warning: 'bg-warning/16 text-warning-ink',
+  warning: 'bg-brand-500/22 text-warning-ink',
   danger: 'bg-danger/12 text-danger',
   info: 'bg-info/12 text-info-ink',
   muted: 'bg-ink/8 text-ink-muted',
@@ -115,7 +118,7 @@ export function Chip({
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8125rem] font-medium whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-1 text-[0.8125rem] font-bold whitespace-nowrap',
         toneClass[tone],
         className,
       )}
@@ -147,25 +150,22 @@ export function Stepper({
   labelDecrease: string
   size?: 'sm' | 'md'
 }) {
-  const btn =
-    size === 'sm'
-      ? 'size-8 rounded-full'
-      : 'size-11 rounded-full'
+  const btn = size === 'sm' ? 'size-10 rounded-[var(--radius-md)]' : 'size-11 rounded-[var(--radius-md)]'
   return (
-    <div className="inline-flex items-center gap-3">
+    <div className="inline-flex items-center">
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label={labelDecrease}
         className={cx(
-          'grid place-items-center border border-hairline text-ink transition-colors hover:bg-ink/5 active:bg-ink/10 disabled:opacity-35',
+          'grid place-items-center border-[1.5px] border-ink text-ink transition-colors hover:bg-ink/6 active:bg-ink/10 disabled:border-hairline disabled:text-ink-muted/60',
           btn,
         )}
       >
-        <Minus className="size-4" aria-hidden="true" />
+        <Minus className="size-4" strokeWidth={2.5} aria-hidden="true" />
       </button>
-      <span className="tnum min-w-6 text-center text-lg font-semibold" aria-live="polite">
+      <span className="tnum min-w-9 text-center font-mono text-lg font-medium" aria-live="polite">
         {value}
       </span>
       <button
@@ -174,11 +174,11 @@ export function Stepper({
         disabled={value >= max}
         aria-label={labelIncrease}
         className={cx(
-          'grid place-items-center border border-hairline text-ink transition-colors hover:bg-ink/5 active:bg-ink/10 disabled:opacity-35',
+          'grid place-items-center bg-brand-700 text-cream-50 ring-1 ring-ink/25 transition-colors hover:bg-brand-800 active:bg-brand-900 disabled:bg-ink/15 disabled:text-ink-muted disabled:ring-0',
           btn,
         )}
       >
-        <Plus className="size-4" aria-hidden="true" />
+        <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
       </button>
     </div>
   )
@@ -207,7 +207,7 @@ export function Banner({
 }) {
   const bg =
     tone === 'gold'
-      ? 'bg-gold-300/45 text-cocoa-900'
+      ? 'bg-brand-500 text-cocoa-900'
       : tone === 'danger'
         ? 'bg-danger/12 text-danger'
         : 'bg-info/12 text-info-ink'
@@ -289,7 +289,7 @@ export function Sheet({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 bg-cocoa-900/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-cocoa-900/62"
       />
       <div
         ref={panelRef}
@@ -304,17 +304,17 @@ export function Sheet({
           {/* Own row, so the handle is centred on the sheet instead of being
               pushed around by the title and the close button. */}
           <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
-            <div className="h-1 w-10 rounded-full bg-ink/15" />
+            <div className="h-1 w-11 rounded-full bg-hairline" />
           </div>
           <div className="flex items-center gap-3 px-4 pt-1 pb-3">
-            <h2 id={titleId} className="min-w-0 flex-1 truncate text-xl">
+            <h2 id={titleId} className="min-w-0 flex-1 truncate text-2xl">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="grid size-10 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-ink/6"
+              className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-md)] border-[1.5px] border-ink text-ink hover:bg-ink/6"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
@@ -355,7 +355,7 @@ export function Field({
   const fieldId = id ?? generatedId
   return (
     <div className={cx('space-y-1.5', containerClassName)}>
-      <label htmlFor={fieldId} className="block text-sm font-medium text-ink">
+      <label htmlFor={fieldId} className="block text-sm font-extrabold text-ink">
         {label}
       </label>
       <input
@@ -364,9 +364,9 @@ export function Field({
         aria-describedby={hint || error ? `${fieldId}-hint` : undefined}
         aria-invalid={error ? true : undefined}
         className={cx(
-          'h-13 w-full rounded-[var(--radius-md)] border bg-panel px-3.5 text-base text-ink',
-          'placeholder:text-ink-muted/60 focus:outline-none focus-visible:border-brand-500',
-          error ? 'border-danger' : 'border-hairline',
+          'h-13 w-full rounded-[var(--radius-md)] border-[1.5px] bg-panel px-3.5 text-base font-medium text-ink',
+          'placeholder:text-ink-muted/70 focus:outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-focus',
+          error ? 'border-brand-500 ring-2 ring-brand-500' : 'border-hairline',
         )}
       />
       {hint && !error ? (
@@ -375,7 +375,7 @@ export function Field({
         </p>
       ) : null}
       {error ? (
-        <p id={`${fieldId}-hint`} className="text-xs font-medium text-danger">
+        <p id={`${fieldId}-hint`} className="text-sm font-bold text-danger">
           {error}
         </p>
       ) : null}
@@ -395,7 +395,7 @@ export function Segmented<T extends string>({
   label: string
 }) {
   return (
-    <div role="group" aria-label={label} className="flex gap-1 rounded-[var(--radius-md)] bg-ink/6 p-1">
+    <div role="group" aria-label={label} className="flex gap-1.5">
       {options.map((option) => {
         const active = option.value === value
         return (
@@ -405,8 +405,10 @@ export function Segmented<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cx(
-              'flex-1 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors',
-              active ? 'bg-panel text-ink shadow-[var(--shadow-card)]' : 'text-ink-muted hover:text-ink',
+              'min-h-11 flex-1 rounded-[var(--radius-md)] border-[1.5px] px-3 py-2 text-sm font-bold transition-colors',
+              active
+                ? 'border-ink bg-brand-700 text-cream-50'
+                : 'border-hairline bg-panel text-ink hover:border-ink',
             )}
           >
             {option.label}

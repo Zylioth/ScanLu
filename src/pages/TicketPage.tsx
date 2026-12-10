@@ -113,7 +113,7 @@ export function TicketPage() {
   if (order.loading && !current) {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 pt-8">
-        <Skeleton className="mx-auto h-96 w-full max-w-[360px] rounded-[var(--radius-md)]" />
+        <Skeleton className="mx-auto h-96 w-full max-w-[360px] rounded-[var(--radius-sm)]" />
       </div>
     )
   }
@@ -139,7 +139,7 @@ export function TicketPage() {
     <div
       className={cx(
         'min-h-dvh pb-[calc(2rem+env(safe-area-inset-bottom))] transition-colors',
-        showAlert ? 'bg-brand-900' : 'bg-canvas',
+        showAlert ? 'bg-brand-500' : 'bg-canvas',
       )}
     >
       <header className="mx-auto flex w-full max-w-md items-center gap-2 px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2">
@@ -147,8 +147,8 @@ export function TicketPage() {
           to="/menu"
           aria-label={t('cart.backToMenu')}
           className={cx(
-            'grid size-11 place-items-center rounded-full',
-            showAlert ? 'text-cream-50 hover:bg-white/10' : 'text-ink hover:bg-ink/6',
+            'grid size-11 place-items-center rounded-[var(--radius-md)]',
+            showAlert ? 'text-cocoa-900 hover:bg-black/10' : 'text-ink hover:bg-ink/6',
           )}
         >
           <ArrowLeft className="size-5" aria-hidden="true" />
@@ -167,43 +167,63 @@ export function TicketPage() {
       </header>
 
       <main className="mx-auto w-full max-w-md px-4">
-        <div className={cx(cancelled && 'opacity-70 grayscale')}>
-          <Ticket
-            order={current}
-            eventName={status.data?.event_name ?? t('menu.title')}
-            freeMode={status.data?.free_mode ?? false}
-            className="ticket-enter"
-          />
-        </div>
+        {collected ? (
+          <div className="relative mx-auto h-[30rem] w-full max-w-[360px]" aria-hidden="true">
+            <div className="absolute inset-x-0 top-0 -rotate-[5deg] -translate-x-2">
+              <Ticket
+                order={current}
+                eventName={status.data?.event_name ?? t('menu.title')}
+                freeMode={status.data?.free_mode ?? false}
+                split="top"
+              />
+            </div>
+            <div className="absolute inset-x-0 top-48 rotate-[4deg] translate-x-3">
+              <Ticket
+                order={current}
+                eventName={status.data?.event_name ?? t('menu.title')}
+                freeMode={status.data?.free_mode ?? false}
+                split="bottom"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className={cx(cancelled && 'opacity-70 grayscale')}>
+            <Ticket
+              order={current}
+              eventName={status.data?.event_name ?? t('menu.title')}
+              freeMode={status.data?.free_mode ?? false}
+              className="ticket-enter"
+            />
+          </div>
+        )}
 
         <div className="mt-4 space-y-3">
           {cancelled ? (
-            <div className="rounded-[var(--radius-md)] border border-hairline bg-panel p-4 text-center">
-              <p className="font-medium text-ink">{t('ticket.cancelled')}</p>
+            <div className="rounded-[var(--radius-sm)] bg-panel p-4 text-center">
+              <p className="font-extrabold text-ink">{t('ticket.cancelled')}</p>
               <p className="mt-1 text-sm text-ink-muted">
                 {current.cancel_reason || t('ticket.cancelledBody')}
               </p>
-              <Button className="mt-3" onClick={() => navigate('/menu')}>
+              <Button variant="accent" className="mt-3" onClick={() => navigate('/menu')}>
                 {t('ticket.orderAnother')}
               </Button>
             </div>
           ) : null}
 
           {collected ? (
-            <div className="rounded-[var(--radius-md)] border border-brand-500/25 bg-panel p-5 text-center shadow-[var(--shadow-card)]">
-              <p className="stamp mx-auto inline-block rounded-[var(--radius-sm)] border-2 border-brand-500 px-3 py-1 font-display text-lg font-semibold text-brand-500">
-                {t('ticket.collected')} ✓
+            <div className="rounded-[var(--radius-sm)] bg-cocoa-900 p-5 text-center text-white">
+              <p className="text-[2.75rem] leading-none font-extrabold tracking-[-0.035em] text-brand-500">
+                {t('ticket.thanks')}
               </p>
-              <p className="mt-3 font-display text-xl text-ink">{t('ticket.thanks')}</p>
-              <p className="mt-1 text-sm text-ink-muted">{t('ticket.happyRaya')} 🌙</p>
+              <p className="mt-2 font-mono text-[0.8125rem] text-white/75">
+                {t('ticket.collected')} · {current.display_number}
+              </p>
               {canOrderAgain ? (
-                <Button className="mt-4" onClick={() => navigate('/menu')}>
+                <Button variant="accent" size="lg" fullWidth className="mt-5" onClick={() => navigate('/menu')}>
                   {t('ticket.orderAnother')}
                 </Button>
               ) : (
-                <p className="mt-4 text-sm text-ink-muted">
-                  {t('error.MAX_CUPS_PER_PERSON')}
-                </p>
+                <p className="mt-4 text-sm text-white/85">{t('error.MAX_CUPS_PER_PERSON')}</p>
               )}
             </div>
           ) : null}
@@ -211,12 +231,12 @@ export function TicketPage() {
           {!collected && !cancelled ? (
             <>
               {!audioReady ? (
-                <div className="rounded-[var(--radius-md)] border border-gold-500/40 bg-gold-300/25 p-3.5">
-                  <p className="flex items-start gap-2 text-sm font-medium text-cocoa-900">
+                <div className="rounded-[var(--radius-sm)] bg-gold-100 p-3.5">
+                  <p className="flex items-start gap-2 text-sm font-bold text-cocoa-900">
                     <VolumeX className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     {t('ticket.alertHint')}
                   </p>
-                  <Button variant="gold" size="sm" className="mt-2" onClick={() => void enableAudio()}>
+                  <Button variant="accent" size="sm" className="mt-2" onClick={() => void enableAudio()}>
                     {t('ticket.enableAlerts')}
                   </Button>
                 </div>
@@ -224,11 +244,11 @@ export function TicketPage() {
                 <div className="space-y-1.5 text-center">
                   <p className="text-xs text-ink-muted">{t('ticket.keepOpen')}</p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
-                    {wakeReady ? <Chip tone="success">{t('ticket.wakeLock')}</Chip> : null}
+                    {wakeReady ? <Chip tone="neutral">{t('ticket.wakeLock')}</Chip> : null}
                     <button
                       type="button"
                       onClick={() => playGuestChime()}
-                      className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
+                      className="min-h-11 rounded-[var(--radius-md)] px-2.5 text-xs font-bold text-ink-muted underline underline-offset-4 hover:text-ink"
                     >
                       {t('ticket.soundTest')}
                     </button>
@@ -240,7 +260,7 @@ export function TicketPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmCancel(true)}
-                  className="mx-auto block rounded-full px-3 py-2 text-sm font-medium text-ink-muted underline underline-offset-4 hover:text-danger"
+                  className="mx-auto block min-h-11 rounded-[var(--radius-md)] px-3 py-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-danger"
                 >
                   {t('ticket.cancel')}
                 </button>

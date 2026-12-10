@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'ScanLu',
         short_name: 'ScanLu',
         description: 'Scan, order a drink, get a ticket.',
-        theme_color: '#0B3D2E',
-        background_color: '#FFF9EE',
+        theme_color: '#141414',
+        background_color: '#F0F0ED',
         display: 'standalone',
         orientation: 'any',
         // Relative, so the install target follows whatever base the site is

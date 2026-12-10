@@ -2,7 +2,7 @@
  * Generates the PWA icons from geometry, so the manifest has real PNGs instead
  * of a broken reference. Run with `npm run icons` after changing the mark.
  *
- * The mark: gold crescent above a cream cup, on emerald. It is a placeholder
+ * The mark: orange crescent above a white cup, on ink. It is a placeholder
  * identity until ScanLu gets a real logo.
  */
 import { deflateSync } from 'node:zlib'
@@ -13,9 +13,9 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const outDir = join(here, '..', 'public')
 
-const EMERALD = [11, 61, 46]
-const GOLD = [217, 164, 65]
-const CREAM = [255, 249, 238]
+const EMERALD = [20, 20, 20]
+const GOLD = [255, 91, 31]
+const CREAM = [255, 255, 255]
 
 const crcTable = (() => {
   const table = new Int32Array(256)
@@ -172,10 +172,10 @@ for (const [name, size, maskable] of outputs) {
 writeFileSync(
   join(outDir, 'favicon.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0B3D2E"/>
-  <path d="M32 12a11 11 0 1 0 0 22 12.5 12.5 0 0 1 0-22z" fill="#D9A441"/>
-  <path d="M21 38h17v6.5a8.5 8.5 0 0 1-17 0z" fill="#FFF9EE"/>
-  <path d="M38 40h2.6a3.4 3.4 0 0 1 0 6.8H38" fill="none" stroke="#FFF9EE" stroke-width="2"/>
+  <rect width="64" height="64" rx="14" fill="#141414"/>
+  <path d="M32 12a11 11 0 1 0 0 22 12.5 12.5 0 0 1 0-22z" fill="#FF5B1F"/>
+  <path d="M21 38h17v6.5a8.5 8.5 0 0 1-17 0z" fill="#FFFFFF"/>
+  <path d="M38 40h2.6a3.4 3.4 0 0 1 0 6.8H38" fill="none" stroke="#FFFFFF" stroke-width="2"/>
 </svg>
 `,
 )

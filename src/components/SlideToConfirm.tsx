@@ -20,7 +20,7 @@ export function SlideToConfirm({
   disabled?: boolean
   alternativeLabel: string
   ariaLabel: string
-  /** onDark is for the emerald ready card; keeps the fallback button legible. */
+  /** onDark is for the orange ready screen; keeps the fallback button legible. */
   tone?: 'onLight' | 'onDark'
 }) {
   const [progress, setProgress] = useState(0)
@@ -110,10 +110,8 @@ export function SlideToConfirm({
         onClick={commit}
         disabled={disabled || done}
         className={cx(
-          'w-full py-2 text-sm font-medium underline underline-offset-4 disabled:opacity-40',
-          tone === 'onDark'
-            ? 'text-cream-50/85 hover:text-cream-50'
-            : 'text-ink-muted hover:text-ink',
+          'min-h-11 w-full py-2 text-sm font-bold underline underline-offset-4 disabled:opacity-40',
+          tone === 'onDark' ? 'text-cocoa-900 hover:bg-black/10' : 'text-ink-muted hover:text-ink',
         )}
       >
         {alternativeLabel}

@@ -138,36 +138,34 @@ export function ItemSheet({
               labelDecrease={t('cart.decrease')}
             />
             {!freeMode ? (
-              <span className="tnum text-xl font-semibold">{formatMoney(unitPrice * qty)}</span>
+              <span className="tnum font-mono text-2xl font-medium tracking-[-0.03em]">
+                {formatMoney(unitPrice * qty)}
+              </span>
             ) : null}
           </div>
-          <Button size="lg" fullWidth onClick={submit} disabled={effectiveLimit < 1}>
+          <Button variant="accent" size="lg" fullWidth onClick={submit} disabled={effectiveLimit < 1}>
             {freeMode
               ? t('item.addToOrder')
               : t('item.addToOrderPrice', { price: formatMoney(unitPrice * qty) })}
           </Button>
           {effectiveLimit <= 1 && item.available_units !== null ? (
-            <p className="text-center text-xs text-warning-ink">{t('menu.onlyLeft', { count: item.available_units })}</p>
+            <p className="text-center text-sm font-bold text-warning-ink">{t('menu.onlyLeft', { count: item.available_units })}</p>
           ) : null}
         </div>
       }
     >
       <div className="space-y-5">
-        <div className="overflow-hidden rounded-[var(--radius-md)] bg-panel-2">
-          {item.image_url ? (
-            <img
-              src={item.image_url}
-              alt=""
-              width={1200}
-              height={900}
-              className="aspect-4/3 w-full object-cover"
-            />
-          ) : (
-            <CupArt className="aspect-4/3 w-full" tint="#12664A" />
-          )}
-        </div>
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt=""
+            width={1200}
+            height={900}
+            className="aspect-video w-full rounded-[var(--radius-sm)] object-cover"
+          />
+        ) : null}
 
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm leading-snug text-ink-muted">
           {language === 'ms' ? item.description_ms : item.description_en}
         </p>
 
@@ -175,14 +173,24 @@ export function ItemSheet({
           const chosen = selected[group.id] ?? []
           const invalid = touched && group.min_select > 0 && chosen.length < group.min_select
           return (
-            <fieldset key={group.id} className="space-y-2">
-              <legend className="flex w-full items-baseline justify-between gap-2 text-sm font-semibold text-ink">
+            <fieldset key={group.id} className="min-w-0 space-y-2">
+              <legend className="mb-2 flex w-full items-baseline justify-between gap-2 text-[0.9375rem] font-extrabold text-ink">
                 <span>{groupLabel(group, language)}</span>
-                <span className={cx('text-xs font-normal', invalid ? 'text-danger' : 'text-ink-muted')}>
+                <span
+                  className={cx(
+                    'font-mono text-xs font-normal',
+                    invalid ? 'font-medium text-danger' : 'text-ink-muted',
+                  )}
+                >
                   {group.min_select > 0 ? t('item.choose') : t('item.optional')}
                 </span>
               </legend>
-              <div className="flex flex-wrap gap-2">
+              <div
+                className="grid gap-2"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.max(2, Math.min(group.options.length, 4))}, minmax(0, 1fr))`,
+                }}
+              >
                 {group.options.map((option) => {
                   const active = chosen.includes(option.id)
                   return (
@@ -192,15 +200,15 @@ export function ItemSheet({
                       aria-pressed={active}
                       onClick={() => toggleOption(group, option.id)}
                       className={cx(
-                        'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors',
+                        'flex min-h-13 flex-col items-center justify-center gap-px rounded-[var(--radius-md)] border-[1.5px] px-2 py-1.5 text-center text-[0.9375rem] leading-tight font-bold transition-colors',
                         active
-                          ? 'border-brand-700 bg-brand-700 text-cream-50'
-                          : 'border-hairline bg-panel text-ink hover:border-brand-500/60',
+                          ? 'border-ink bg-brand-700 text-cream-50 ring-1 ring-ink/25'
+                          : 'border-hairline bg-panel text-ink hover:border-ink',
                       )}
                     >
                       {optionLabel(group, option.id, language)}
                       {option.price_delta > 0 ? (
-                        <span className={cx('text-xs', active ? 'text-gold-300' : 'text-ink-muted')}>
+                        <span className={cx('font-mono text-xs font-medium', active ? 'text-cream-50/85' : 'text-ink-muted')}>
                           +{formatMoney(option.price_delta)}
                         </span>
                       ) : null}
@@ -208,7 +216,7 @@ export function ItemSheet({
                   )
                 })}
               </div>
-              {invalid ? <p className="text-xs font-medium text-danger">{t('item.required')}</p> : null}
+              {invalid ? <p className="text-sm font-bold text-danger">{t('item.required')}</p> : null}
             </fieldset>
           )
         })}
