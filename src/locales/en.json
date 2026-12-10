@@ -173,7 +173,6 @@
     "note": "Note",
     "lowStock": "Low stock: {{items}}",
     "demoBadge": "Demo mode: this browser only",
-    "settings": "Settings",
     "modifiers": "Options",
     "ingredients": "Ingredients",
     "stats": "Insights",
@@ -385,7 +384,14 @@
     "downloadQr": "QR only",
     "preview": "Preview",
     "urlMissing": "Set VITE_PUBLIC_APP_URL so the QR points at your real address.",
-    "currentUrl": "This QR points to {{url}}"
+    "currentUrl": "This QR points to {{url}}",
+    "style": "Card style",
+    "styles": {
+      "docket": "Docket",
+      "ink": "Ink",
+      "signal": "Signal",
+      "plain": "Plain"
+    }
   },
   "status": {
     "placed": "Placed",

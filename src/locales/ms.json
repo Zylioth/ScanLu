@@ -173,7 +173,6 @@
     "note": "Nota",
     "lowStock": "Stok rendah: {{items}}",
     "demoBadge": "Mod demo: pelayar ini sahaja",
-    "settings": "Tetapan",
     "modifiers": "Pilihan",
     "ingredients": "Bahan",
     "stats": "Statistik",
@@ -385,7 +384,14 @@
     "downloadQr": "QR sahaja",
     "preview": "Pratonton",
     "urlMissing": "Tetapkan VITE_PUBLIC_APP_URL supaya QR menuju ke alamat sebenar.",
-    "currentUrl": "QR ini menuju ke {{url}}"
+    "currentUrl": "QR ini menuju ke {{url}}",
+    "style": "Gaya kad",
+    "styles": {
+      "docket": "Docket",
+      "ink": "Dakwat",
+      "signal": "Isyarat",
+      "plain": "Ringkas"
+    }
   },
   "status": {
     "placed": "Diterima",

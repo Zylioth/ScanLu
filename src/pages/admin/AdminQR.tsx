@@ -4,8 +4,8 @@ import QRCode from 'qrcode'
 import { Download, Printer } from 'lucide-react'
 import { useSettings } from '../../lib/hooks'
 import { APP_NAME } from '../../lib/brand'
-import { printQrCard, renderQrCard } from '../../lib/qrCard'
-import { Button, Skeleton } from '../../components/ui'
+import { QR_CARD_STYLES, printQrCard, renderQrCard, type QrCardStyle } from '../../lib/qrCard'
+import { Button, Skeleton, cx } from '../../components/ui'
 
 type PaperSize = 'A6' | 'A5' | 'A4'
 
@@ -19,6 +19,7 @@ export function AdminQR() {
   const { t } = useTranslation()
   const settings = useSettings()
   const [size, setSize] = useState<PaperSize>('A5')
+  const [style, setStyle] = useState<QrCardStyle>('docket')
   const [headline, setHeadline] = useState('')
   const [subtext, setSubtext] = useState('Scan to order your drink · Imbas untuk pesan minuman')
   const [footer, setFooter] = useState('')
@@ -84,6 +85,7 @@ export function AdminQR() {
           footer,
           url: targetUrl,
           qrDataUrl,
+          style,
         })
         if (alive) setCardUrl(url)
       } catch {
@@ -93,7 +95,7 @@ export function AdminQR() {
     return () => {
       alive = false
     }
-  }, [paper.w, paper.h, headline, subtext, footer, targetUrl, qrDataUrl, settings.data?.event_name])
+  }, [paper.w, paper.h, style, headline, subtext, footer, targetUrl, qrDataUrl, settings.data?.event_name])
 
   const download = (kind: 'card' | 'qr') => {
     const href = kind === 'card' ? cardUrl : qrDataUrl
@@ -107,6 +109,45 @@ export function AdminQR() {
   return (
     <div className="grid gap-4 p-3 lg:grid-cols-[320px_1fr]">
       <div className="no-print space-y-3 rounded-[var(--radius-sm)] bg-panel p-4">
+        <fieldset>
+          <legend className="text-sm font-medium text-ink">{t('qr.style')}</legend>
+          <div className="mt-1 grid grid-cols-4 gap-2">
+            {QR_CARD_STYLES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={style === option}
+                onClick={() => setStyle(option)}
+                className={cx(
+                  'flex flex-col items-center gap-1.5 rounded-[var(--radius-sm)] p-1.5 text-xs font-bold text-ink',
+                  style === option ? 'ring-2 ring-ink' : 'ring-1 ring-hairline hover:ring-ink/50',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    'relative block h-14 w-full overflow-hidden rounded-[2px] border border-hairline',
+                    option === 'ink' ? 'bg-ink' : option === 'signal' ? 'bg-brand-500' : 'bg-white',
+                  )}
+                >
+                  {option === 'docket' || option === 'ink' ? (
+                    <span className="absolute inset-x-0 top-0 h-1.5 bg-brand-500" />
+                  ) : null}
+                  {option === 'docket' || option === 'ink' || option === 'signal' ? (
+                    <span
+                      className={cx(
+                        'absolute inset-1.5 top-2.5 border border-dotted',
+                        option === 'ink' ? 'border-brand-500' : 'border-ink',
+                      )}
+                    />
+                  ) : null}
+                  <span className="absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 border border-ink bg-white" />
+                </span>
+                {t(`qr.styles.${option}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <label className="block text-sm font-medium text-ink">
           Headline
           <input
@@ -115,7 +156,7 @@ export function AdminQR() {
               headlineEdited.current = true
               setHeadline(event.target.value.slice(0, 40))
             }}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border-[1.5px] border-ink/40 bg-panel px-3 text-sm text-ink"
           />
         </label>
         <label className="block text-sm font-medium text-ink">
@@ -123,7 +164,7 @@ export function AdminQR() {
           <input
             value={subtext}
             onChange={(event) => setSubtext(event.target.value.slice(0, 80))}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border-[1.5px] border-ink/40 bg-panel px-3 text-sm text-ink"
           />
         </label>
         <label className="block text-sm font-medium text-ink">
@@ -131,7 +172,7 @@ export function AdminQR() {
           <input
             value={footer}
             onChange={(event) => setFooter(event.target.value.slice(0, 60))}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border-[1.5px] border-ink/40 bg-panel px-3 text-sm text-ink"
           />
         </label>
         <label className="block text-sm font-medium text-ink">
@@ -139,7 +180,7 @@ export function AdminQR() {
           <select
             value={size}
             onChange={(event) => setSize(event.target.value as PaperSize)}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border-[1.5px] border-ink/40 bg-panel px-3 text-sm text-ink"
           >
             <option value="A6">A6</option>
             <option value="A5">A5</option>
