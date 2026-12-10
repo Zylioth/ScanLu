@@ -174,13 +174,24 @@ function availableUnits(db: Db, item: MenuItem): number | null {
   return Number.isFinite(min) ? min : null
 }
 
+/**
+ * Cups in these orders that were placed today. The per-person allowance restarts
+ * each day, so yesterday's drinks never count against a guest.
+ */
+function cupsToday(orders: Order[]): number {
+  const today = dayKey()
+  return orders
+    .filter((o) => dayKey(new Date(o.placed_at)) === today)
+    .reduce((sum, o) => sum + cupsOf(o), 0)
+}
+
 function publicStatus(db: Db, me: string): PublicStatus {
   const s = db.settings
   const now = Date.now()
   const hourAgo = now - 3600_000
   const queue = activeOrders(db.orders).reduce((sum, o) => sum + cupsOf(o), 0)
   const mine = db.orders.filter((o) => o.customer_id === me && !isCancelled(o))
-  const myCups = mine.reduce((sum, o) => sum + cupsOf(o), 0)
+  const myCups = cupsToday(mine)
   const lastMine = mine
     .slice()
     .sort((a, b) => new Date(b.placed_at).getTime() - new Date(a.placed_at).getTime())[0]
@@ -281,7 +292,7 @@ function placeOrderLocal(input: PlaceOrderInput): PlaceOrderResult {
         throw new OrderError('MAX_ACTIVE_ORDERS_PER_PERSON', undefined, 120)
       }
       if (s.max_cups_per_person !== null) {
-        const myCups = mine.reduce((sum, o) => sum + cupsOf(o), 0)
+        const myCups = cupsToday(mine)
         if (myCups + cups > s.max_cups_per_person) throw new OrderError('MAX_CUPS_PER_PERSON')
       }
       if (s.per_person_cooldown_seconds > 0) {

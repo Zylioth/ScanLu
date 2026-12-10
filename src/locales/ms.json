@@ -103,7 +103,6 @@
     "collected": "Sudah diambil",
     "later": "Nanti",
     "thanks": "Terima kasih. Nikmati minuman anda.",
-    "happyRaya": "Selamat Hari Raya",
     "orderAnother": "Pesan lagi",
     "cancelled": "Pesanan ini telah dibatalkan",
     "cancelledBody": "Kalau ini silap, pesan semula atau tanya tuan rumah.",
@@ -375,7 +374,6 @@
   },
   "qr": {
     "title": "Kod QR",
-    "headline": "Selamat Hari Raya",
     "subtext": "Imbas untuk pesan minuman · Scan to order your drink",
     "footer": "Percuma untuk semua tetamu",
     "size": "Saiz cetakan",

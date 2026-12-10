@@ -95,8 +95,10 @@ one database. One project serves one event at a time.
 1. In the Supabase SQL editor, run `supabase/migrations/0001_init.sql`, then
    `supabase/seed.sql`.
 2. Run `supabase/migrations/0002_admin_clear_today.sql` for the Clear today
-   button, and `0003_ingredient_packs.sql` for counting stock in bags and boxes.
-   Everything else works without them.
+   button, `0003_ingredient_packs.sql` for counting stock in bags and boxes, and
+   `0004_per_person_limit_daily.sql` so each guest's drink allowance restarts every
+   day. Without 0004 the allowance counts the whole event, so a guest who used it
+   on day one cannot order on day two. Everything else works without them.
 3. Turn on **Anonymous sign-ins** under Authentication, Sign In / Providers.
    Guests cannot order without it.
 4. Create your own account under Authentication, Users, then add it as a host:

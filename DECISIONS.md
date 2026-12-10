@@ -165,6 +165,16 @@ never enforces; it displays and maps error codes.
 **Rolling 60 minute window** for `max_cups_per_hour`, not clock hours
 (`system.md` allowed either but asked for it to be documented).
 
+**The per-person allowance restarts each day.** `max_cups_per_person` counts only
+the cups a guest ordered today (Brunei calendar day, `orders.order_day`), in both
+`place_order` and `get_public_status`, and in the demo backend. It used to count
+every order for the whole event, so on a two day open house a guest who used their
+four drinks on day one was told "maximum reached" on day two. The counting is on
+the server; no cache is involved. A "person" is still one browser (an anonymous
+sign-in kept in that browser), so clearing site data gives a fresh allowance.
+Needs `0004_per_person_limit_daily.sql`; without it the old whole-event count
+stays.
+
 **Order numbers reset per event per day** in `Asia/Brunei`, format `A-001`, letter
 rolling every 999.
 
