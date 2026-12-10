@@ -9,6 +9,7 @@ import { describeOrderError } from '../lib/errors'
 import { unlockAudio } from '../lib/audio'
 import { formatMoney } from '../lib/format'
 import { Banner, Button, Field, Stepper, cx } from '../components/ui'
+import { EmptyCupArt } from '../components/Illustrations'
 
 export function CartPage() {
   const { t, i18n } = useTranslation()
@@ -96,9 +97,7 @@ export function CartPage() {
   if (!menu.loading && cart.lines.length === 0) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 px-6 text-center">
-        <p className="font-mono text-7xl leading-none font-medium tracking-[-0.06em] text-ink-muted/50" aria-hidden="true">
-          0
-        </p>
+        <EmptyCupArt className="size-28 text-ink" />
         <div>
           <h1 className="text-3xl text-ink">{t('cart.empty')}</h1>
           <p className="mt-1 text-sm text-ink-muted">{t('cart.emptyBody')}</p>

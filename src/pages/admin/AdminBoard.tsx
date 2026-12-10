@@ -8,6 +8,7 @@ import type { Order, OrderStatus } from '../../lib/types'
 import { ageTimer, formatMoney, minutesSince, relativeTime } from '../../lib/format'
 import { Button, Chip, Skeleton, cx } from '../../components/ui'
 import { useToast } from '../../components/Toast'
+import { QuietBellArt } from '../../components/Illustrations'
 
 type ColumnStatus = Extract<OrderStatus, 'placed' | 'preparing' | 'ready'>
 
@@ -283,7 +284,8 @@ export function AdminBoard() {
                 </header>
                 <div className="board-column-body board-scroll">
                   {columnOrders.length === 0 ? (
-                    <div className="grid flex-1 place-items-center rounded-[var(--radius-sm)] border-2 border-dashed border-hairline px-4 py-10 text-center">
+                    <div className="flex flex-1 flex-col items-center justify-center rounded-[var(--radius-sm)] border-2 border-dashed border-hairline px-4 py-10 text-center">
+                      <QuietBellArt className="mb-2 size-14 text-ink-muted/60" />
                       <p className="text-sm text-ink-muted">{t('admin.emptyColumn')}</p>
                       {column.status === 'placed' && settings.data?.auto_accept ? (
                         <p className="mt-1 text-xs text-ink-muted">{t('settingsPanel.autoAccept')}</p>

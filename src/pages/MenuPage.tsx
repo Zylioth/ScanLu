@@ -7,6 +7,7 @@ import { cartCupCount, useCart } from '../lib/store'
 import type { MenuItemView } from '../lib/types'
 import { formatMoney } from '../lib/format'
 import { Banner, Button, Chip, Skeleton, cx } from '../components/ui'
+import { EmptyMenuArt, PausedCupArt } from '../components/Illustrations'
 import { ItemSheet } from '../components/ItemSheet'
 import { WelcomeCard } from '../components/WelcomeCard'
 import { LanguageToggle } from '../components/LanguageToggle'
@@ -248,9 +249,10 @@ export function MenuPage() {
         {ordersClosed ? (
           <section
             aria-live="polite"
-            className="mb-4 rounded-[var(--radius-sm)] bg-brand-500 p-5 text-cocoa-900"
+            className="relative mb-4 rounded-[var(--radius-sm)] bg-brand-500 p-5 text-cocoa-900"
           >
-            <h2 className="text-[2.5rem] leading-none font-extrabold tracking-[-0.035em]">{t('menu.paused')}</h2>
+            <PausedCupArt className="absolute top-4 right-4 size-16" />
+            <h2 className="pr-16 text-[2.5rem] leading-none font-extrabold tracking-[-0.035em]">{t('menu.paused')}</h2>
             <p className="mt-3 text-lg leading-snug font-bold">{status.data?.banner || t('menu.pausedBody')}</p>
             <p className="mt-3 border-t-[1.5px] border-dotted border-cocoa-900 pt-2.5 text-sm font-medium">
               {t('menu.closedBrowse')}
@@ -279,6 +281,7 @@ export function MenuPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="rounded-[var(--radius-sm)] border-2 border-dashed border-hairline bg-panel p-8 text-center">
+            <EmptyMenuArt className="mx-auto mb-3 size-20 text-ink" />
             <p className="text-lg font-extrabold text-ink">{t('menu.emptyMenu')}</p>
             <p className="mt-1 text-sm text-ink-muted">{t('menu.emptyMenuBody')}</p>
           </div>
