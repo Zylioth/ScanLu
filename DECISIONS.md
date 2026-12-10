@@ -20,9 +20,25 @@ header, so nobody relies on it at the open house by accident.
 adapter reads, RLS hiding another guest's orders, an anonymous session,
 `place_order` returning `order_id` / `display_number` / `estimated_ready_at`, a
 `postgres_changes` INSERT arriving on the guest's own channel, and
-`customer_cancel_order` putting the stock back. Not yet exercised: the admin RPCs
-(`set_order_status`, `ring_again`) and image upload, because those need the admin
-password. Treat the first admin sign-in as their integration test.
+`customer_cancel_order` putting the stock back. The admin RPCs
+(`set_order_status`, `ring_again`) and image upload were not part of that check,
+because they need a host login, and this file has no record of them being run
+since. Treat the first host sign-in at a real event as their integration test.
+
+**Each host signs in as themselves.** Hosts used to share one admin password.
+Now a host is a Supabase Auth user whose id is in `public.admins`, and they sign
+in with their own email and password. The address is remembered on that device
+after the first sign in, and no account address is written in the code, so the
+admin screen names nobody. Covering a shift means inserting one more row. The
+board does not yet record which host moved an order, which is listed under known
+gaps in the README. Demo mode still takes the numeric passcode.
+
+**A guest is signed in once, not once per query.** Every guest call goes through
+`ensureGuestSession`, so opening the menu no longer fires several anonymous
+sign-ins in parallel, each creating a separate user. The guest menu query also
+names its columns and leaves out `recipes`: a guest has no use for the recipe
+lines, and shipping them told every phone how the drinks are made and what stock
+they draw on.
 
 The migration was validated offline before that too: every statement parses
 against the real PostgreSQL grammar (`libpg_query`), and the RPC names and
@@ -70,6 +86,27 @@ from the orders themselves, and no backend or SQL change. It only counts real
 orders, never estimates, and money is hidden entirely in free mode rather than
 showing a meaningless zero.
 
+**Insights can be read for any day.** A row of days sits above the figures. It is
+built from the days that have orders, plus today, plus whatever day is selected,
+so the day on screen can never drop out of the row. Dates are keyed in the Brunei
+calendar day (the same key order numbers use), and labels are anchored at noon UTC
+so a day cannot slip across midnight. Clearing today removes that day's orders, so
+its numbers go with it.
+
+**The host can take an order by hand.** `/admin/new-order` exists for walk-ins and
+anyone whose phone will not cooperate. It calls the same `placeOrder` as a guest
+(source `admin`), so stock reservation and display numbers behave identically
+rather than a second way of writing orders. It passes `override`, which skips the
+per-person and per-hour limits, because the host is standing in front of the
+guest and those guards are noise there. Stock is still enforced. It is drawn as two panels
+(the menu and the docket being built) so the host sees the order grow as they tap.
+
+**Ingredients can be counted in packs.** Stock is still stored in the base unit
+(g, ml, pcs) because recipes do their maths in those. `pack_size` and `pack_name`
+(migration `0003`, both nullable) let the screen speak in bags and boxes: a 250 g
+bag of beans, a one litre carton of milk. An ingredient with no pack size behaves
+exactly as before, and the app still works if `0003` was never run.
+
 **Menu photos live in Storage, and the URL is derived, never stored.** The screen
 crops, zooms and encodes once, then hands the finished WebP blob to the backend,
 so what the host framed is what guests get. It is stored at a stable
@@ -84,21 +121,29 @@ The admin menu reads `listAllMenuItems()`, which does not filter on `is_active`.
 The guest query does, so using it in the editor meant switching a drink off
 removed it from the only screen that could switch it back on.
 
-**The dark theme only swaps surfaces, never paper or ink.** It used to remap
-`cream-50` to the canvas and `cocoa-900` to text, which are the absolute colours
-of the ticket paper, the text on a brand button and the text on a gold chip. The
-result was primary buttons rendering near-black on dark green (2.9:1) and the
-modal backdrop turning into a white veil. Those four tokens are no longer
-remapped; canvas, panel, ink and hairline still are. The contrast script had
-already been asserting the correct cream-on-brand ratio, so the theme was
-contradicting its own check.
+**The dark theme only swaps surfaces, never paper or ink.** The `brand-*`,
+`cream-*` and `cocoa-*` tokens are the absolute colours of the ticket paper, the
+text on a button and the ink bars, so they are the same in both themes. Remapping
+them once turned primary buttons near-black on a dark background and the modal
+backdrop into a white veil. Only canvas, panel, panel-2, ink, ink-muted and
+hairline flip, plus the text-safe status inks and danger. Because the primary
+button is ink, it is black on near-black in dark mode, so `Button` carries a faint
+ring (`ring-1 ring-ink/25`) to stay visible. The contrast script asserts these pairs.
 
-**Instrument Sans replaced Inter, IBM Plex Mono replaced JetBrains Mono.**
-Fraunces stays for headings: it is warm, it has real character, and it carries
-the shop's voice. Inter for body was the single most default choice available and
-made the UI read slightly anonymous. Instrument Sans is narrower and pairs with
-Fraunces; IBM Plex Mono sits under a serif far better than JetBrains did on the
-ticket numbers. Both are self hosted through Fontsource, so no network at runtime.
+**The legacy colour names stayed through the restyle.** The docket look replaced
+the emerald and gold palette with ink, white and one orange, but the token names
+`brand-*`, `gold-*`, `cream-*` and `cocoa-*` were kept so no component had to be
+renamed. They are read by role, and `tokens.css` lists the roles: `brand-700/800/900`
+is the ink, `brand-500` and `gold-500` the signal orange, `cream-50` white,
+`cocoa-900` ink. New code should prefer the semantic names (canvas, panel, ink,
+hairline).
+
+**Schibsted Grotesk and DM Mono replaced Fraunces, Instrument Sans and IBM Plex
+Mono.** A docket is set in a grotesque with a mono for numbers, not a warm serif.
+Schibsted Grotesk carries headings (weight 800, tight tracking) and body, so there
+is one family to load, and DM Mono sets order numbers, prices and timers so they
+line up down the board. Both are self hosted through Fontsource, so no network at
+runtime.
 
 **One realtime channel is shared by every query hook.** `realtime-js` returns the
 existing channel when the topic matches, so the second `useQuery` to subscribe was
@@ -145,8 +190,8 @@ seeds as "ScanLu" but can be renamed per occasion without a code change.
 
 **Paused orders get a card, not a banner.** A thin strip at the top is easy to
 miss for someone who scans while the host is catching up, so the guest menu now
-leads with a full emerald card: what happened, the host's own message, and a
-line saying they can still browse. A slim bottom bar repeats the state while
+leads with a full card (with its own line illustration): what happened, the
+host's own message, and a line saying they can still browse. A slim bottom bar repeats the state while
 they scroll, and it sits in the slot the cart bar would use, so it never covers
 a control. Item cards stop rendering their add button and get a dashed border.
 They are deliberately **not** dimmed: `opacity` on the card dropped body text to
@@ -170,33 +215,70 @@ Acceptance was "three taps from the iPad"; drag-to-position would have added a
 gesture layer for a rare fix. The original file is kept in memory, so moving the
 slider re-crops from the source instead of re-compressing.
 
-**Payment is displayed, not editable.** Payment marking is listed under Phase 2
-in `system.md`, and this build stops at the Phase 1 scope agreed up front. The
-chip shows method and paid state from the order.
+**The guest menu list is for choosing, the sheet is for reading.** Cards show the
+name, a one line summary and the price, with a small picture. The full description
+lives in the sheet that opens on tap, where there is room. A status chip row only
+renders when a drink is sold out, low or capped, so a card never carries empty
+space. Above 768 px the menu becomes two columns and the page widens, so an iPad
+shows the whole menu instead of five drinks; below that it is one stack, because
+two narrow cards read worse than one. The tagline hides below 400 px so the sticky
+header stays a small share of a small phone.
+
+**No payments, on purpose.** ScanLu is a personal tool, not a shop. The host is
+the barista at their own open house (Hari Raya especially), and the point is that
+guests order from their phone instead of crowding into a small kitchen. A cousin
+or neighbour who wants a drink gets the QR or the link and orders the same way.
+Nobody pays, so there is no payment step, no payment gateway and no cash
+reconciliation. `system.md` lists payment marking under Phase 2, and it stays out
+because the use case does not need it, not because it is late. The payment chip
+and the method on the manual order screen are leftovers from that earlier scope:
+they show whatever the order carries and nothing depends on them. Money figures
+on the Insights screen are hidden in free mode for the same reason.
+
+**It is open source so people can fork it into their own.** The MIT licence is
+deliberate: someone who wants a version for their own event, shop or stall is
+welcome to take it. That is why the event name, menu, prices and limits are data
+rather than code, why the colours live in `tokens.css`, and why the demo backend
+runs with no account. A fork that does want payments would add them on top; this
+repo will not.
 
 ## Visual
 
 Reading this as: a home hospitality ordering tool for guests on phones and a host
-on an iPad, in a warm Brunei open-house visual language (emerald, gold, cream,
-Fraunces display serif), dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+on an iPad. The look is the **docket**: the paper slip a kitchen prints for each
+order. It replaced the first design (emerald, gold, cream, Fraunces, a ketupat
+lattice) in the restyle of the guest side, then the host side.
 
 One-line reasons for the main decisions:
 
-- **Emerald plus gold on cream**: from `design.md`, and it reads as hospitality
-  rather than software; emerald carries actions, gold is reserved for the ready
-  moment and borders so it stays an accent.
-- **Fraunces for the number and headings**: the ticket has to feel like paper at
-  a café, and a serif with real character does that where Inter cannot.
-- **Inter for everything else, tabular numerals in lists**: order numbers and
-  timers must line up when the host glances down the board.
+- **One ink, white paper, a grey counter and one signal orange**: a docket is
+  printed in a single ink, so the palette is too. The orange is rationed to the
+  one action a screen exists for (Place order, Add to order) and to the ready
+  state; everything else is ink.
+- **The ticket a guest holds is the slip the host sees on the board**: the same
+  object on both sides, which is why host order cards are drawn as dockets too.
+- **Squared edges, a torn zigzag along the bottom, prices on a dotted leader**:
+  the paper cues that make it read as a slip. Radii are 4, 6 and 10 px, so
+  nothing looks like a soft app card.
+- **Schibsted Grotesk for text, DM Mono for numbers**: tabular figures keep order
+  numbers, prices and timers aligned when the host glances down the board.
+- **Line illustrations for empty and paused states only** (`Illustrations.tsx`):
+  empty cart, empty menu, paused card and quiet board columns. They fill space
+  that would otherwise read as broken, and they are not decoration elsewhere.
+- **The host screens sit under a top bar shell** (`AdminShell`), so the board
+  keeps the full width of the iPad.
 - **Shadows in three steps only**: elevation means "this is interactive or it is
   the ticket", not decoration.
-- **Ketupat lattice only in the ticket header and the printed QR card**: it is
-  the identity motif, and it would fight text if it were used as a page texture.
-  `design.md` asked for exactly this restraint.
-- **The ticket is the focal point of every guest screen**: it is the product.
 - **Motion is rationed**: quick 120 to 220 ms transitions everywhere, and the
   entire animation budget goes to the ready tear. Nothing else bounces.
+  `prefers-reduced-motion` cuts all of it to near zero.
+
+**The printed QR card has four styles** (`QrCardStyle` in `qrCard.ts`): Docket
+(white, ink frame, orange band), Ink (inverted), Signal (orange paper) and Plain
+(white, QR only, bigger). Plain drops the band and frame and prints a larger
+QR. The QR itself is always ink on white whatever the card
+looks like, because scanners read contrast, not taste. A6, A5 and A4 sizes are
+drawn from the same code, as is the PNG download.
 - **Chimes are synthesised with WebAudio**, not shipped as mp3. No binary asset
   to keep in sync, about 2 KB of code, and the guest chime (warm bell) is
   audibly different from the admin chime (short two-tone).
@@ -206,16 +288,19 @@ One-line reasons for the main decisions:
 These are Phase 2 and 3 items from `system.md`, out of the version agreed for
 this build:
 
-- Manual order entry (`/admin/new-order`), inventory screen, limits form,
-  history and CSV export.
-- Low-stock chips on the board (needs the inventory screen to be useful).
+- CSV export and any history beyond reading one day's Insights at a time.
+  (Manual order entry, the ingredients screen and the settings form were on this
+  list and have since been built.)
+- Low-stock chips on the board. The ingredients screen exists now, so this is
+  unblocked, but it has not been done.
 - Web Push for locked phones. The ticket tells the guest to keep the page open.
 - Cloudflare Turnstile on anonymous sign-in. The Supabase path signs in
   anonymously without a captcha; do not expose it publicly until that is wired.
 - PNG icons for every size in the manifest are generated by
   `scripts/make-icons.mjs` from geometry, because the wordmark and logo are still
-  placeholders. Replace the script's mark, or drop in real files, when the open
-  house has a name.
+  placeholders. They take their colours from the docket palette, so rerun the
+  script after changing the orange. Replace the script's mark, or drop in real
+  files, when the open house has a name.
 - `supabase/tests/rls_and_limits.sql` asserts what can be asserted from a single
   session; true concurrency behaviour relies on the advisory lock and the row
   locks in `place_order`, and should be hammered with a script before the event.
