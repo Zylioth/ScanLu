@@ -1,38 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import {
-  BarChart3,
-  BellRing,
-  BellOff,
-  BookOpen,
-  ClipboardPlus,
-  ExternalLink,
-  LayoutGrid,
-  LogOut,
-  Moon,
-  Package,
-  QrCode,
-  Settings,
-  SlidersHorizontal,
-  Sun,
-  WifiOff,
-} from 'lucide-react'
+import { BellRing, BellOff, ExternalLink, LogOut, Moon, Sun, WifiOff } from 'lucide-react'
 import { getBackend, isDemoMode } from '../lib/backend'
 import { useAdminOrders, useNow, useSettings } from '../lib/hooks'
 import { isAudioMuted, isAudioUnlocked, playAdminChime, setAudioMuted, unlockAudio } from '../lib/audio'
 import { useTheme } from '../lib/theme'
+import { APP_NAME } from '../lib/brand'
 import { Chip, Skeleton, cx } from '../components/ui'
 
 const NAV = [
-  { to: '/admin', labelKey: 'admin.board', Icon: LayoutGrid },
-  { to: '/admin/new-order', labelKey: 'admin.newOrder', Icon: ClipboardPlus },
-  { to: '/admin/stats', labelKey: 'admin.stats', Icon: BarChart3 },
-  { to: '/admin/menu', labelKey: 'admin.menu', Icon: BookOpen },
-  { to: '/admin/modifiers', labelKey: 'admin.modifiers', Icon: SlidersHorizontal },
-  { to: '/admin/ingredients', labelKey: 'admin.ingredients', Icon: Package },
-  { to: '/admin/qr', labelKey: 'admin.qr', Icon: QrCode },
-  { to: '/admin/settings', labelKey: 'admin.settings', Icon: Settings },
+  { to: '/admin', labelKey: 'admin.board' },
+  { to: '/admin/new-order', labelKey: 'admin.newOrder' },
+  { to: '/admin/stats', labelKey: 'admin.stats' },
+  { to: '/admin/menu', labelKey: 'admin.menu' },
+  { to: '/admin/modifiers', labelKey: 'admin.modifiers' },
+  { to: '/admin/ingredients', labelKey: 'admin.ingredients' },
+  { to: '/admin/qr', labelKey: 'admin.qr' },
+  { to: '/admin/settings', labelKey: 'admin.settings' },
 ]
 
 export function AdminGate() {
@@ -120,107 +105,35 @@ export function AdminShell() {
     settings.refresh()
   }
 
+  const iconButton =
+    'grid size-11 shrink-0 place-items-center rounded-[var(--radius-md)] text-white/85 hover:bg-white/12 hover:text-white'
+
   return (
-    <div className="flex min-h-dvh bg-canvas">
-      <aside className="no-print sticky top-0 flex h-dvh w-20 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-hairline bg-panel py-3">
-        <div className="mb-2 grid size-11 place-items-center rounded-[var(--radius-sm)] bg-brand-900 text-gold-300" aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="size-6" fill="none">
-            <path d="M5 8h11v6a5.5 5.5 0 0 1-11 0z" fill="currentColor" />
-            <path d="M16 9.5h2a2.5 2.5 0 0 1 0 5h-2" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-        </div>
-        <nav aria-label={t('admin.title')} className="flex w-full flex-col items-center gap-1">
-          {NAV.map(({ to, labelKey, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/admin'}
-              className={({ isActive }) =>
-                cx(
-                  'group relative flex w-full flex-col items-center gap-1 px-1 py-2.5 text-[0.65rem] font-medium',
-                  isActive ? 'text-brand-700' : 'text-ink-muted hover:text-ink',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={cx(
-                      'absolute left-0 top-1/2 h-8 w-[3px] -translate-y-1/2 rounded-r-full transition-colors',
-                      isActive ? 'bg-gold-500' : 'bg-transparent',
-                    )}
-                    aria-hidden="true"
-                  />
-                  <Icon className="size-5" aria-hidden="true" />
-                  {t(labelKey)}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="mt-auto flex flex-col items-center gap-1">
-          <Link
-            to="/menu"
-            target="_blank"
-            rel="noreferrer"
-            className="flex w-full flex-col items-center gap-1 px-1 py-2 text-[0.65rem] font-medium text-ink-muted hover:text-ink"
+    <div className="flex min-h-dvh flex-col bg-canvas">
+      <header className="no-print sticky top-0 z-30 bg-cocoa-900 text-white">
+        <div className="flex flex-wrap items-center gap-x-4 px-5 max-md:gap-y-0">
+          <span className="shrink-0 py-3 text-2xl font-extrabold tracking-[-0.03em] max-md:flex-1">{APP_NAME}</span>
+          <nav
+            aria-label={t('admin.title')}
+            className="scrollbar-none -mx-1 flex min-w-0 items-center gap-0.5 overflow-x-auto px-1 md:flex-1 max-md:order-last max-md:w-full"
           >
-            <ExternalLink className="size-4" aria-hidden="true" />
-            {t('admin.guestView')}
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              const next = theme === 'dark' ? 'light' : 'dark'
-              setTheme(next)
-            }}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="flex w-full flex-col items-center gap-1 px-1 py-2 text-[0.65rem] font-medium text-ink-muted hover:text-ink"
-          >
-            {theme === 'dark' ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
-            {theme === 'dark' ? 'Light' : 'Dark'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              void (async () => {
-                const backend = await getBackend()
-                await backend.signOutAdmin()
-                // Through the router, so the /ScanLu/ base is respected. A raw
-                // location.assign('/admin/login') goes to the domain root and
-                // lands the host on the guest menu.
-                navigate('/admin/login', { replace: true })
-              })()
-            }}
-            aria-label={t('admin.signOut')}
-            className="flex w-full flex-col items-center gap-1 px-1 py-2 text-[0.65rem] font-medium text-ink-muted hover:text-danger"
-          >
-            <LogOut className="size-4" aria-hidden="true" />
-            {t('admin.signOut')}
-          </button>
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 border-b border-hairline bg-canvas/92 backdrop-blur-md">
-          <div className="flex flex-wrap items-center gap-2 px-4 py-2.5">
-            <h1 className="mr-auto font-display text-xl font-semibold text-ink">{title}</h1>
-
-            {!online ? (
-              <Chip tone="danger" icon={<WifiOff className="size-3.5" aria-hidden="true" />}>
-                {t('admin.disconnected')}
-              </Chip>
-            ) : null}
-
-            <Chip tone="neutral" className="tnum">
-              {t('admin.queue', { count: queueCups })}
-            </Chip>
-            <Chip tone="neutral" className="tnum">
-              {cap === null
-                ? t('admin.today', { used: thisHour })
-                : t('admin.thisHour', { used: thisHour, cap })}
-            </Chip>
-
+            {NAV.map(({ to, labelKey }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/admin'}
+                className={({ isActive }) =>
+                  cx(
+                    'flex min-h-11 shrink-0 items-center rounded-[var(--radius-md)] px-3 text-sm whitespace-nowrap',
+                    isActive ? 'bg-white font-bold text-cocoa-900' : 'font-medium text-white/80 hover:bg-white/12 hover:text-white',
+                  )
+                }
+              >
+                {t(labelKey)}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex shrink-0 items-center gap-0.5">
             {!audioOn ? (
               <button
                 type="button"
@@ -231,9 +144,12 @@ export function AdminShell() {
                     if (ok) playAdminChime()
                   })()
                 }}
-                className="min-h-9 rounded-full bg-gold-300 px-3 text-xs font-semibold text-cocoa-900 hover:bg-gold-500"
+                aria-label={t('admin.enableSound')}
+                title={t('admin.enableSound')}
+                className={cx(iconButton, 'relative')}
               >
-                {t('admin.enableSound')}
+                <BellOff className="size-5" aria-hidden="true" />
+                <span className="absolute top-2.5 right-2.5 size-2 bg-brand-500" aria-hidden="true" />
               </button>
             ) : (
               <button
@@ -253,51 +169,84 @@ export function AdminShell() {
                 aria-pressed={muted}
                 aria-label={muted ? t('admin.soundOff') : t('admin.soundOn')}
                 title={muted ? t('admin.soundOff') : t('admin.soundOn')}
-                className={cx(
-                  'grid size-9 place-items-center rounded-full hover:bg-ink/6',
-                  muted ? 'text-ink-muted' : 'text-brand-700',
-                )}
+                className={iconButton}
               >
-                {muted ? (
-                  <BellOff className="size-5" aria-hidden="true" />
-                ) : (
-                  <BellRing className="size-5" aria-hidden="true" />
-                )}
+                {muted ? <BellOff className="size-5" aria-hidden="true" /> : <BellRing className="size-5" aria-hidden="true" />}
               </button>
             )}
-
+            <Link to="/menu" target="_blank" rel="noreferrer" aria-label={t('admin.guestView')} title={t('admin.guestView')} className={iconButton}>
+              <ExternalLink className="size-5" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+              className={iconButton}
+            >
+              {theme === 'dark' ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void (async () => {
+                  const backend = await getBackend()
+                  await backend.signOutAdmin()
+                  // Through the router, so the /ScanLu/ base is respected. A raw
+                  // location.assign('/admin/login') goes to the domain root and
+                  // lands the host on the guest menu.
+                  navigate('/admin/login', { replace: true })
+                })()
+              }}
+              aria-label={t('admin.signOut')}
+              title={t('admin.signOut')}
+              className={iconButton}
+            >
+              <LogOut className="size-5" aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={() => void togglePause()}
               aria-pressed={paused}
               className={cx(
-                'min-h-10 rounded-full px-4 text-sm font-semibold transition-colors',
-                paused
-                  ? 'bg-danger text-white hover:brightness-95'
-                  : 'bg-brand-700 text-cream-50 hover:bg-brand-800',
+                'ml-2 min-h-11 rounded-[var(--radius-md)] px-4 text-sm font-extrabold whitespace-nowrap transition-colors',
+                paused ? 'bg-white text-cocoa-900 hover:bg-white/90' : 'bg-brand-500 text-cocoa-900 hover:brightness-95',
               )}
             >
               {paused ? t('admin.resume') : t('admin.pause')}
             </button>
           </div>
-          {isDemoMode ? (
-            <p className="border-t border-hairline bg-panel-2 px-4 py-1 text-[0.7rem] text-ink-muted">
-              {t('admin.demoBadge')}
-            </p>
-          ) : null}
-        </header>
-
-        {paused ? (
-          <div className="no-print flex items-center gap-2 bg-danger/12 px-4 py-2 text-sm font-medium text-danger">
-            <BellOff className="size-4" aria-hidden="true" />
-            {t('admin.paused')}
-          </div>
+        </div>
+        {isDemoMode ? (
+          <p className="bg-gold-100 px-5 py-1 text-xs font-medium text-cocoa-900">{t('admin.demoBadge')}</p>
         ) : null}
+      </header>
 
-        <main className="min-h-0 flex-1">
-          <Outlet />
-        </main>
+      {paused ? (
+        <div className="no-print flex items-center gap-2 bg-brand-500 px-5 py-2 text-sm font-bold text-cocoa-900">
+          <BellOff className="size-4" aria-hidden="true" />
+          {t('admin.paused')}
+        </div>
+      ) : null}
+
+      <div className="no-print flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pt-5 pb-3">
+        <h1 className="text-[1.875rem] leading-none font-extrabold tracking-[-0.03em] text-ink">{title}</h1>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[0.8125rem] text-ink-muted">
+          {!online ? (
+            <Chip tone="danger" icon={<WifiOff className="size-3.5" aria-hidden="true" />}>
+              {t('admin.disconnected')}
+            </Chip>
+          ) : null}
+          <span className="tnum">{t('admin.queue', { count: queueCups })}</span>
+          <span className="tnum">
+            {cap === null ? t('admin.today', { used: thisHour }) : t('admin.thisHour', { used: thisHour, cap })}
+          </span>
+        </div>
       </div>
+
+      <main className="min-h-0 flex-1">
+        <Outlet />
+      </main>
     </div>
   )
 }

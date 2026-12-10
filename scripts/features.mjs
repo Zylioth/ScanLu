@@ -38,7 +38,11 @@ async function waitForServer() {
   throw new Error(`Dev server never answered at ${BASE}`)
 }
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await chromium.launch(
+  process.env.PW_EXECUTABLE
+    ? { executablePath: process.env.PW_EXECUTABLE, args: ['--no-sandbox'] }
+    : { channel: 'chrome', headless: true },
+)
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,

@@ -46,7 +46,7 @@ export function AdminQR() {
         errorCorrectionLevel: 'H',
         margin: 4,
         width: 900,
-        color: { dark: '#0B3D2E', light: '#FFFFFF' },
+        color: { dark: '#141414', light: '#FFFFFF' },
       })
       if (!alive) return
       setQrDataUrl(dataUrl)
@@ -106,7 +106,7 @@ export function AdminQR() {
 
   return (
     <div className="grid gap-4 p-3 lg:grid-cols-[320px_1fr]">
-      <div className="no-print space-y-3 rounded-[var(--radius-md)] border border-hairline bg-panel p-4">
+      <div className="no-print space-y-3 rounded-[var(--radius-sm)] bg-panel p-4">
         <label className="block text-sm font-medium text-ink">
           Headline
           <input
@@ -115,7 +115,7 @@ export function AdminQR() {
               headlineEdited.current = true
               setHeadline(event.target.value.slice(0, 40))
             }}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-hairline bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
           />
         </label>
         <label className="block text-sm font-medium text-ink">
@@ -123,7 +123,7 @@ export function AdminQR() {
           <input
             value={subtext}
             onChange={(event) => setSubtext(event.target.value.slice(0, 80))}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-hairline bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
           />
         </label>
         <label className="block text-sm font-medium text-ink">
@@ -131,7 +131,7 @@ export function AdminQR() {
           <input
             value={footer}
             onChange={(event) => setFooter(event.target.value.slice(0, 60))}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-hairline bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
           />
         </label>
         <label className="block text-sm font-medium text-ink">
@@ -139,7 +139,7 @@ export function AdminQR() {
           <select
             value={size}
             onChange={(event) => setSize(event.target.value as PaperSize)}
-            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-hairline bg-panel px-3 text-sm text-ink"
+            className="mt-1 h-11 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-sm text-ink"
           >
             <option value="A6">A6</option>
             <option value="A5">A5</option>
@@ -170,7 +170,7 @@ export function AdminQR() {
             src={cardUrl}
             alt={t('qr.preview')}
             style={{ width: `${paper.w}mm`, maxWidth: '100%', height: 'auto', display: 'block' }}
-            className="rounded-[var(--radius-sm)] shadow-[var(--shadow-lift)]"
+            className="rounded-[var(--radius-sm)] "
           />
         ) : (
           <Skeleton className="h-64 w-full max-w-sm" />

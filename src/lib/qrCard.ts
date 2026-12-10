@@ -21,11 +21,13 @@ export interface QrCardSpec {
 // Roughly 305 dpi. Enough that an A6 card still prints crisp.
 const PX_PER_MM = 12
 
-const CREAM = '#FFF9EE'
-const INK = '#2B1B12'
-const INK_MUTED = '#6B5646'
-const GOLD = '#D9A441'
-const BRAND = '#0B3D2E'
+const PAPER = '#FFFFFF'
+const INK = '#141414'
+const INK_MUTED = '#55554F'
+const ORANGE = '#FF5B1F'
+const BRAND = INK
+const DISPLAY = '"Schibsted Grotesk Variable", "Schibsted Grotesk", system-ui, sans-serif'
+const MONO = '"DM Mono", ui-monospace, monospace'
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = []
@@ -53,6 +55,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 export async function renderQrCard(spec: QrCardSpec): Promise<string> {
+  // The card is drawn on a canvas, which does not trigger font loading by itself.
+  await Promise.all([
+    document.fonts.load(`800 24px ${DISPLAY}`),
+    document.fonts.load(`700 24px ${DISPLAY}`),
+    document.fonts.load(`400 24px ${MONO}`),
+  ]).catch(() => undefined)
   await document.fonts.ready
 
   const w = Math.round(spec.widthMm * PX_PER_MM)
@@ -65,16 +73,22 @@ export async function renderQrCard(spec: QrCardSpec): Promise<string> {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('no_2d_context')
 
-  ctx.fillStyle = CREAM
+  ctx.fillStyle = PAPER
   ctx.fillRect(0, 0, w, h)
 
-  // Inset frame
+  // The one orange band across the top, then a dotted frame like a docket's rule.
+  ctx.fillStyle = ORANGE
+  ctx.fillRect(0, 0, w, mm(5))
+
   const inset = mm(9)
-  ctx.strokeStyle = GOLD
-  ctx.lineWidth = Math.max(2, mm(0.7))
+  ctx.strokeStyle = INK
+  ctx.lineWidth = Math.max(2, mm(0.5))
+  ctx.setLineDash([mm(0.6), mm(1.4)])
+  ctx.lineCap = 'round'
   ctx.beginPath()
-  ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, mm(3))
+  ctx.roundRect(inset, inset + mm(4), w - inset * 2, h - inset * 2 - mm(4), mm(1.5))
   ctx.stroke()
+  ctx.setLineDash([])
 
   const centre = w / 2
   const innerWidth = w - inset * 2 - mm(10)
@@ -90,11 +104,11 @@ export async function renderQrCard(spec: QrCardSpec): Promise<string> {
 
   // Measure first, so the block can sit centred on the page with the footer
   // pinned to the bottom instead of leaving the lower half empty.
-  ctx.font = `600 ${headlineSize}px "Fraunces Variable", Fraunces, Georgia, serif`
+  ctx.font = `800 ${headlineSize}px ${DISPLAY}`
   const headlineLines = wrap(ctx, spec.headline, innerWidth)
-  ctx.font = `400 ${bodySize}px "Instrument Sans Variable", system-ui, sans-serif`
+  ctx.font = `500 ${bodySize}px ${DISPLAY}`
   const subtextLines = wrap(ctx, spec.subtext, innerWidth)
-  ctx.font = `400 ${urlSize}px "IBM Plex Mono", ui-monospace, monospace`
+  ctx.font = `400 ${urlSize}px ${MONO}`
   const urlLines = wrap(ctx, spec.url, innerWidth)
 
   // The event name is only worth a line when it says something the headline does not.
@@ -121,7 +135,7 @@ export async function renderQrCard(spec: QrCardSpec): Promise<string> {
   let y = inset + mm(6) + Math.max(0, (available - blockHeight) / 2) + headlineSize * 0.8
 
   ctx.fillStyle = BRAND
-  ctx.font = `600 ${headlineSize}px "Fraunces Variable", Fraunces, Georgia, serif`
+  ctx.font = `800 ${headlineSize}px ${DISPLAY}`
   for (const line of headlineLines) {
     ctx.fillText(line, centre, y)
     y += headlineSize * 1.12
@@ -129,7 +143,7 @@ export async function renderQrCard(spec: QrCardSpec): Promise<string> {
 
   if (showEvent) {
     ctx.fillStyle = INK_MUTED
-    ctx.font = `400 ${eventSize}px "Instrument Sans Variable", system-ui, sans-serif`
+    ctx.font = `500 ${eventSize}px ${DISPLAY}`
     ctx.fillText(spec.eventName, centre, y + eventSize * 0.5)
     y += eventSize * 1.7
   }
@@ -138,10 +152,10 @@ export async function renderQrCard(spec: QrCardSpec): Promise<string> {
   const panelY = y + gapBefore
 
   ctx.fillStyle = '#FFFFFF'
-  ctx.strokeStyle = '#E7D8BD'
-  ctx.lineWidth = 1
+  ctx.strokeStyle = INK
+  ctx.lineWidth = Math.max(2, mm(0.5))
   ctx.beginPath()
-  ctx.roundRect(panelX, panelY, panel, panel, mm(2))
+  ctx.roundRect(panelX, panelY, panel, panel, mm(1))
   ctx.fill()
   ctx.stroke()
 
@@ -150,21 +164,21 @@ export async function renderQrCard(spec: QrCardSpec): Promise<string> {
 
   y = panelY + panel + gapAfter + bodySize
   ctx.fillStyle = BRAND
-  ctx.font = `600 ${bodySize}px "Instrument Sans Variable", system-ui, sans-serif`
+  ctx.font = `700 ${bodySize}px ${DISPLAY}`
   for (const line of subtextLines) {
     ctx.fillText(line, centre, y)
     y += bodySize * 1.35
   }
 
   ctx.fillStyle = INK_MUTED
-  ctx.font = `400 ${urlSize}px "IBM Plex Mono", ui-monospace, monospace`
+  ctx.font = `400 ${urlSize}px ${MONO}`
   for (const line of urlLines) {
     ctx.fillText(line, centre, y)
     y += urlSize * 1.35
   }
 
   if (spec.footer) {
-    ctx.font = `400 ${bodySize * 0.95}px "Instrument Sans Variable", system-ui, sans-serif`
+    ctx.font = `500 ${bodySize * 0.95}px ${DISPLAY}`
     ctx.fillStyle = INK
     ctx.fillText(spec.footer, centre, h - inset - mm(6))
   }

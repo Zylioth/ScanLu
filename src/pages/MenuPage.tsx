@@ -347,7 +347,10 @@ export function MenuPage() {
             onClick={() => navigate('/cart')}
             className="flex h-15 w-full items-center justify-between gap-3 rounded-[var(--radius-md)] bg-brand-500 px-5 text-cocoa-900 shadow-[var(--shadow-lift)] transition-transform active:scale-[0.99]"
           >
-            <span className="text-[1.0625rem] font-extrabold">{t('menu.viewOrder', { count: cups })}</span>
+            <span className="text-[1.0625rem] font-extrabold">
+              {t('menu.viewOrder', { count: cups })}
+              <span className="sr-only"> {t('menu.viewOrderAction')}</span>
+            </span>
             {!freeMode ? (
               <span className="tnum font-mono text-[1.0625rem] font-medium">{formatMoney(cartTotal)}</span>
             ) : null}

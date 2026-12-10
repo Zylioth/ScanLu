@@ -15,7 +15,11 @@ const BASE = process.env.SMOKE_BASE ?? 'http://localhost:5173'
 const OUT = 'docs'
 mkdirSync(OUT, { recursive: true })
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await chromium.launch(
+  process.env.PW_EXECUTABLE
+    ? { executablePath: process.env.PW_EXECUTABLE, args: ['--no-sandbox'] }
+    : { channel: 'chrome', headless: true },
+)
 
 async function newPage(width, height, scale) {
   const context = await browser.newContext({

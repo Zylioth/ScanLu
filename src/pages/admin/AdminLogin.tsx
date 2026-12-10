@@ -76,7 +76,7 @@ export function AdminLogin() {
               <Coffee className="size-6" aria-hidden="true" />
             </span>
             <div>
-              <p className="font-display text-xl leading-tight font-semibold text-ink">{APP_NAME}</p>
+              <p className="font-display text-xl leading-tight font-extrabold text-ink">{APP_NAME}</p>
               <p className="text-xs text-ink-muted">{t('admin.login')}</p>
             </div>
           </div>
@@ -85,7 +85,7 @@ export function AdminLogin() {
 
         <form
           onSubmit={(event) => void submit(event)}
-          className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-panel p-5 shadow-[var(--shadow-card)]"
+          className="space-y-4 rounded-[var(--radius-sm)] bg-panel p-5 "
         >
           <p className="text-xs text-ink-muted">{t('admin.loginHint')}</p>
 

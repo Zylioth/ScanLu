@@ -14,7 +14,11 @@ mkdirSync(OUT, { recursive: true })
 const problems = []
 const log = (message) => console.log(`  ${message}`)
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await chromium.launch(
+  process.env.PW_EXECUTABLE
+    ? { executablePath: process.env.PW_EXECUTABLE, args: ['--no-sandbox'] }
+    : { channel: 'chrome', headless: true },
+)
 const context = await browser.newContext({ viewport: { width: 1180, height: 820 }, locale: 'en-GB' })
 const page = await context.newPage()
 // The first-visit welcome card would sit over the menu this script drives.
@@ -188,9 +192,8 @@ try {
   if (!pausedCard) problems.push('paused card did not appear on the guest menu')
 
   const pausedState = await guestPage.evaluate(() => {
-    const cards = [...document.querySelectorAll('button[type="button"]')].filter((button) =>
-      button.className.includes('rounded-[var(--radius-md)]'),
-    )
+    // A menu row is a list item whose first button opens the drink.
+    const cards = [...document.querySelectorAll('main li > button[type="button"]')]
     const pauseTexts = [...document.querySelectorAll('h2, p')].filter(
       (element) => element.textContent === 'Orders are paused',
     ).length

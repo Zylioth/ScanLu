@@ -18,7 +18,11 @@ mkdirSync(OUT, { recursive: true })
 const problems = []
 const log = (message) => console.log(`  ${message}`)
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await chromium.launch(
+  process.env.PW_EXECUTABLE
+    ? { executablePath: process.env.PW_EXECUTABLE, args: ['--no-sandbox'] }
+    : { channel: 'chrome', headless: true },
+)
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB' })
 const guest = await context.newPage()
 const admin = await context.newPage()

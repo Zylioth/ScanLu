@@ -163,7 +163,7 @@ export function AdminSettings() {
 
   if (!form) {
     return (
-      <div className="mx-auto max-w-2xl space-y-3 p-4">
+      <div className="max-w-2xl space-y-3 px-5">
         <Skeleton className="h-8 w-1/3" />
         <Skeleton className="h-64 w-full" />
       </div>
@@ -171,10 +171,10 @@ export function AdminSettings() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4 pb-16">
+    <div className="max-w-2xl space-y-4 px-5 pb-16">
       {/* ------------------------------------------------------------ their view */}
-      <section className="rounded-[var(--radius-lg)] border border-hairline bg-panel p-4">
-        <h2 className="text-sm font-semibold text-ink">{t('settingsPanel.title')}</h2>
+      <section className="rounded-[var(--radius-sm)] bg-panel p-4">
+        <h2 className="text-sm font-bold text-ink">{t('settingsPanel.title')}</h2>
         <div className="mt-3 space-y-3">
           <Field
             label={t('settingsPanel.eventName')}
@@ -197,11 +197,11 @@ export function AdminSettings() {
           />
         </div>
 
-        <div className="mt-4 rounded-[var(--radius-md)] border border-hairline bg-panel-2 px-3 py-2.5">
+        <div className="mt-4 rounded-[var(--radius-sm)] bg-panel-2 px-3 py-2.5">
           <p className="text-[0.7rem] font-medium tracking-wide text-ink-muted uppercase">
             {t('settingsPanel.preview')}
           </p>
-          <p className="mt-1 font-display text-lg leading-tight font-semibold text-ink">
+          <p className="mt-1 font-display text-lg leading-tight font-extrabold text-ink">
             {form.event_name.trim() || t('menu.title')}
           </p>
           {form.message_banner.trim() ? (
@@ -216,8 +216,8 @@ export function AdminSettings() {
       </section>
 
       {/* -------------------------------------------------------------- limits */}
-      <section className="rounded-[var(--radius-lg)] border border-hairline bg-panel p-4">
-        <h2 className="text-sm font-semibold text-ink">{t('settingsPanel.limitsTitle')}</h2>
+      <section className="rounded-[var(--radius-sm)] bg-panel p-4">
+        <h2 className="text-sm font-bold text-ink">{t('settingsPanel.limitsTitle')}</h2>
         <p className="mt-1 text-xs text-ink-muted">{t('settingsPanel.limitsHint')}</p>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -311,7 +311,7 @@ export function AdminSettings() {
 
       {/* --------------------------------------------------------------- danger */}
       <section className="rounded-[var(--radius-lg)] border border-danger/35 bg-panel p-4">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
           <AlertTriangle className="size-4 text-danger" aria-hidden="true" />
           {t('settingsPanel.dangerTitle')}
         </h2>

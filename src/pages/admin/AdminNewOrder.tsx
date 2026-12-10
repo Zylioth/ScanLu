@@ -148,10 +148,10 @@ export function AdminNewOrder() {
   if (placed) {
     return (
       <div className="mx-auto max-w-md p-4">
-        <div className="rounded-[var(--radius-lg)] border border-hairline bg-panel p-6 text-center">
+        <div className="rounded-[var(--radius-sm)] bg-panel p-6 text-center">
           <CheckCircle2 className="mx-auto size-10 text-brand-700" aria-hidden="true" />
-          <h2 className="mt-3 font-display text-xl font-semibold text-ink">{t('manual.done')}</h2>
-          <p className="tnum mt-1 font-display text-4xl font-bold text-ink">{placed.display_number}</p>
+          <h2 className="mt-3 font-display text-xl font-extrabold text-ink">{t('manual.done')}</h2>
+          <p className="tnum mt-1 font-display text-4xl font-extrabold text-ink">{placed.display_number}</p>
           <p className="mt-2 text-sm text-ink-muted">{t('manual.doneBody')}</p>
           <div className="mt-5 space-y-2">
             <Button fullWidth onClick={reset}>
@@ -168,12 +168,12 @@ export function AdminNewOrder() {
 
   return (
     <>
-      <div className="mx-auto max-w-3xl space-y-5 p-4">
+      <div className="max-w-3xl space-y-5 px-5 pb-6">
         <p className="text-sm text-ink-muted">{t('manual.hint')}</p>
 
         {lines.length > 0 ? (
-          <section className="overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-panel">
-            <h2 className="border-b border-hairline px-3.5 py-2 text-sm font-semibold text-ink">
+          <section className="overflow-hidden rounded-[var(--radius-sm)] bg-panel">
+            <h2 className="border-b border-hairline px-3.5 py-2 text-sm font-bold text-ink">
               {t('manual.tray')}
             </h2>
             <ul className="divide-y divide-hairline">
@@ -198,7 +198,7 @@ export function AdminNewOrder() {
                     type="button"
                     onClick={() => setLineQty(line.key, 0)}
                     aria-label={t('cart.removeNamed', { name: label })}
-                    className="grid size-9 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger"
+                    className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)] text-ink-muted hover:bg-danger/10 hover:text-danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
@@ -221,7 +221,7 @@ export function AdminNewOrder() {
               if (categoryItems.length === 0) return null
               return (
                 <section key={category.id}>
-                  <h2 className="mb-2 text-sm font-semibold text-ink">
+                  <h2 className="mb-2 text-sm font-bold text-ink">
                     {i18n.language === 'ms' ? category.name_ms : category.name_en}
                   </h2>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -266,11 +266,11 @@ export function AdminNewOrder() {
                           {soldOut ? (
                             <Chip tone="muted">{t('menu.soldOut')}</Chip>
                           ) : inTray > 0 ? (
-                            <span className="tnum grid size-7 shrink-0 place-items-center rounded-full bg-brand-700 text-sm font-bold text-cream-50">
+                            <span className="tnum grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] bg-brand-700 text-sm font-bold text-cream-50">
                               {inTray}
                             </span>
                           ) : (
-                            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink/6 text-ink-muted">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] bg-brand-700 text-cream-50">
                               <Plus className="size-4" aria-hidden="true" />
                             </span>
                           )}
@@ -286,7 +286,7 @@ export function AdminNewOrder() {
       </div>
 
       <div className="sticky bottom-0 border-t border-hairline bg-canvas/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+        <div className="flex max-w-3xl items-center gap-3 px-5 py-3">
           <div className="min-w-0 flex-1">
             <p className="tnum text-sm font-medium text-ink">
               {t('manual.cupCount', { count: cups })}
@@ -298,7 +298,7 @@ export function AdminNewOrder() {
               </p>
             ) : null}
           </div>
-          <Button size="lg" disabled={lines.length === 0} onClick={() => setReviewOpen(true)}>
+          <Button variant="accent" size="lg" disabled={lines.length === 0} onClick={() => setReviewOpen(true)}>
             {t('manual.review')}
           </Button>
         </div>
@@ -340,7 +340,7 @@ export function AdminNewOrder() {
             {!freeMode ? (
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-ink-muted">{t('cart.total')}</span>
-                <span className="tnum font-display text-xl font-semibold text-ink">
+                <span className="tnum font-display text-xl font-extrabold text-ink">
                   {formatMoney(total)}
                 </span>
               </div>
@@ -348,6 +348,7 @@ export function AdminNewOrder() {
             <Button
               size="lg"
               fullWidth
+              variant="accent"
               loading={submitting}
               disabled={lines.length === 0 || overCap}
               onClick={() => void place()}

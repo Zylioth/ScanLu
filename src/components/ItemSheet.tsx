@@ -15,14 +15,14 @@ function optionLabel(group: ModifierGroup, optionId: string, language: string): 
 }
 
 /** Illustrated fallback so a drink without a photo still reads as a drink. */
-export function CupArt({ className, tint }: { className?: string; tint: string }) {
+export function CupArt({ className }: { className?: string; tint?: string }) {
   return (
     <svg viewBox="0 0 120 90" className={className} role="img" aria-label="">
-      <rect width="120" height="90" fill={tint} opacity="0.14" />
-      <path d="M38 30h40v22a20 20 0 0 1-40 0z" fill={tint} opacity="0.85" />
-      <path d="M78 35h6a8 8 0 0 1 0 16h-6" fill="none" stroke={tint} strokeWidth="3.4" />
-      <path d="M48 22c0-4 3-5 3-9M60 22c0-4 3-5 3-9M72 22c0-4 3-5 3-9" stroke={tint} strokeWidth="2.6" strokeLinecap="round" opacity="0.55" fill="none" />
-      <ellipse cx="60" cy="76" rx="30" ry="3.4" fill={tint} opacity="0.25" />
+      <rect width="120" height="90" fill="#E4E4E0" />
+      <path d="M38 30h40v22a20 20 0 0 1-40 0z" fill="#141414" />
+      <path d="M78 35h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#141414" strokeWidth="3.4" />
+      <path d="M48 22c0-4 3-5 3-9M60 22c0-4 3-5 3-9M72 22c0-4 3-5 3-9" stroke="#FF5B1F" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+      <ellipse cx="60" cy="76" rx="30" ry="3.4" fill="#141414" opacity="0.18" />
     </svg>
   )
 }

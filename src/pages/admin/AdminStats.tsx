@@ -79,7 +79,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-xs text-ink-muted">{label}</p>
-      <p className="tnum mt-0.5 text-2xl font-semibold text-ink">{value}</p>
+      <p className="tnum mt-0.5 text-2xl font-bold text-ink">{value}</p>
     </div>
   )
 }
@@ -94,7 +94,7 @@ export function AdminStats() {
 
   if (orders.loading && !orders.data) {
     return (
-      <div className="mx-auto max-w-2xl space-y-3 p-4">
+      <div className="max-w-2xl space-y-3 px-5">
         <Skeleton className="h-8 w-1/3" />
         <Skeleton className="h-40 w-full" />
       </div>
@@ -115,7 +115,7 @@ export function AdminStats() {
   const busiest = Math.max(1, ...dayStats.byHour.map((hour) => hour.cups))
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 pb-16">
+    <div className="max-w-2xl space-y-6 px-5 pb-16">
       <div className="space-y-2.5">
         <div
           role="group"
@@ -132,7 +132,7 @@ export function AdminStats() {
                 onClick={() => setPickedDay(day)}
                 className={cx(
                   // 44px tall: the same thumb-sized target as the guest menu chips.
-                  'min-h-11 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors',
+                  'min-h-11 shrink-0 rounded-[var(--radius-md)] px-4 text-sm font-medium whitespace-nowrap transition-colors',
                   active
                     ? 'bg-brand-700 text-cream-50'
                     : 'bg-panel text-ink-muted ring-1 ring-hairline hover:text-ink',
@@ -162,7 +162,7 @@ export function AdminStats() {
 
           {/* --------------------------------------------------------- drinks */}
           <section>
-            <h2 className="text-sm font-semibold text-ink">{t('stats.topDrinks')}</h2>
+            <h2 className="text-base font-extrabold text-ink">{t('stats.topDrinks')}</h2>
             <ul className="mt-2 space-y-2">
               {dayStats.byDrink.map((drink) => (
                 <li key={drink.name}>
@@ -172,9 +172,9 @@ export function AdminStats() {
                       {t('stats.cupsCount', { count: drink.cups })}
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+                  <div className="mt-1 h-2.5 overflow-hidden rounded-[2px] bg-ink/10" aria-hidden="true">
                     <div
-                      className="h-full rounded-full bg-brand-500"
+                      className="h-full rounded-[2px] bg-cocoa-900"
                       style={{ width: `${topCups > 0 ? (drink.cups / topCups) * 100 : 0}%` }}
                     />
                   </div>
@@ -185,7 +185,7 @@ export function AdminStats() {
 
           {/* ----------------------------------------------------------- hours */}
           <section>
-            <h2 className="text-sm font-semibold text-ink">{t('stats.byHour')}</h2>
+            <h2 className="text-base font-extrabold text-ink">{t('stats.byHour')}</h2>
             <div className="mt-2 flex items-end gap-1" aria-hidden="true">
               {dayStats.byHour.map((hour) => (
                 // Capped width, because a quiet day has one or two hours and a
@@ -193,7 +193,7 @@ export function AdminStats() {
                 <div key={hour.hour} className="flex min-w-0 max-w-14 flex-1 flex-col items-center gap-1">
                   <span className="tnum text-[0.65rem] text-ink-muted">{hour.cups}</span>
                   <div
-                    className="w-full rounded-t-[3px] bg-brand-500/80"
+                    className={cx('w-full rounded-t-[2px]', hour.cups === busiest ? 'bg-brand-500' : 'bg-cocoa-900')}
                     style={{ height: `${Math.max(6, (hour.cups / busiest) * 72)}px` }}
                   />
                   <span className="tnum text-[0.65rem] text-ink-muted">{String(hour.hour).padStart(2, '0')}</span>
@@ -207,7 +207,7 @@ export function AdminStats() {
 
       {/* The whole event, not only the picked day. Different question, so it is separate. */}
       <section className="border-t border-hairline pt-4">
-        <h2 className="text-sm font-semibold text-ink">{t('stats.eventTitle')}</h2>
+        <h2 className="text-base font-extrabold text-ink">{t('stats.eventTitle')}</h2>
         <p className="tnum mt-1 text-sm text-ink-muted">
           {t('stats.eventOrders', { count: eventStats.orders })}
           {' · '}

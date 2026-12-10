@@ -205,10 +205,10 @@ export function AdminMenu() {
       <div className="space-y-5">
         {grouped.map(({ category, items: categoryItems }) => (
           <section key={category.id}>
-            <h2 className="mb-2 text-sm font-semibold text-ink">
+            <h2 className="mb-2 text-sm font-bold text-ink">
               {i18n.language === 'ms' ? category.name_ms : category.name_en}
             </h2>
-            <ul className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-panel">
+            <ul className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-sm)] bg-panel">
               {categoryItems.length === 0 ? (
                 <li className="px-3 py-4 text-sm text-ink-muted">{t('admin.emptyColumn')}</li>
               ) : null}
@@ -240,7 +240,7 @@ export function AdminMenu() {
                       setPhotoCleared(false)
                       setPickerOpen(false)
                     }}
-                    className="min-h-10 rounded-full border border-hairline px-3 text-sm font-medium text-ink hover:bg-ink/5"
+                    className="min-h-10 rounded-[var(--radius-md)] border-[1.5px] border-hairline px-3 text-sm font-medium text-ink hover:bg-ink/5"
                   >
                     {t('menuAdmin.edit')}
                   </button>
@@ -248,7 +248,7 @@ export function AdminMenu() {
                     type="button"
                     onClick={() => setDeleteTarget(item)}
                     aria-label={t('menuAdmin.deleteItem')}
-                    className="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger"
+                    className="grid size-10 place-items-center rounded-[var(--radius-md)] text-ink-muted hover:bg-danger/10 hover:text-danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
@@ -289,7 +289,7 @@ export function AdminMenu() {
               />
               {draft.image_url ? (
                 <div className="space-y-2">
-                  <div className="overflow-hidden rounded-[var(--radius-md)] border border-hairline">
+                  <div className="overflow-hidden rounded-[var(--radius-md)] border-[1.5px] border-hairline">
                     <img
                       src={draft.image_url}
                       alt=""
@@ -390,7 +390,7 @@ export function AdminMenu() {
                   value={draft.category_id}
                   onChange={(event) => setDraft({ ...draft, category_id: event.target.value })}
                   aria-label={t('menuAdmin.title')}
-                  className="h-13 w-full rounded-[var(--radius-md)] border border-hairline bg-panel px-3 text-base text-ink"
+                  className="h-13 w-full rounded-[var(--radius-sm)] bg-panel px-3 text-base text-ink"
                 >
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -491,7 +491,7 @@ export function AdminMenu() {
                             recipe: draft.recipe.map((l, i) => (i === index ? { ...l, qty } : l)),
                           })
                         }}
-                        className="tnum h-10 w-20 rounded-[var(--radius-sm)] border border-hairline bg-panel px-2 text-sm text-ink"
+                        className="tnum h-10 w-20 rounded-[var(--radius-sm)] bg-panel px-2 text-sm text-ink"
                       />
                       <span className="w-8 text-xs text-ink-muted">{ingredient?.unit ?? ''}</span>
                       <button
@@ -500,7 +500,7 @@ export function AdminMenu() {
                           setDraft({ ...draft, recipe: draft.recipe.filter((_, i) => i !== index) })
                         }
                         aria-label={t('cart.remove')}
-                        className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-danger"
+                        className="grid size-9 place-items-center rounded-[var(--radius-md)] text-ink-muted hover:text-danger"
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
                       </button>
@@ -527,7 +527,7 @@ export function AdminMenu() {
               ) : null}
 
               {pickerOpen ? (
-                <ul className="mt-2 max-h-56 overflow-y-auto rounded-[var(--radius-sm)] border border-hairline">
+                <ul className="mt-2 max-h-56 overflow-y-auto rounded-[var(--radius-sm)] border-[1.5px] border-hairline">
                   {draft.recipe.length >= ingredientList.length ? (
                     <li className="px-3 py-3 text-sm text-ink-muted">{t('menuAdmin.recipeEmpty')}</li>
                   ) : null}
@@ -571,9 +571,9 @@ export function AdminMenu() {
       </Sheet>
 
       {deleteTarget ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-cocoa-900/50 p-4">
-          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-[var(--radius-lg)] bg-panel p-5 shadow-[var(--shadow-lift)]">
-            <h2 className="font-display text-lg font-semibold text-ink">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-cocoa-900/62 p-4">
+          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-[var(--radius-lg)] bg-panel p-5 ">
+            <h2 className="font-display text-lg font-extrabold text-ink">
               {t('menuAdmin.deleteConfirm', { name: deleteTarget.name_en })}
             </h2>
             <div className="mt-4 flex gap-2">

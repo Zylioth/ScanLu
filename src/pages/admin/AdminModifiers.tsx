@@ -113,7 +113,7 @@ export function AdminModifiers() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4 pb-16">
+    <div className="max-w-3xl space-y-4 px-5 pb-16">
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 flex-1 text-sm text-ink-muted">{t('modifiers.hint')}</p>
         <Button
@@ -133,7 +133,7 @@ export function AdminModifiers() {
       {groups.map((group) => {
         const count = usedBy(group.id)
         return (
-          <section key={group.id} className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-panel">
+          <section key={group.id} className="overflow-hidden rounded-[var(--radius-sm)] bg-panel">
             <header className="flex items-center gap-2 border-b border-hairline px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate font-medium text-ink">{label(group)}</h2>
@@ -148,7 +148,7 @@ export function AdminModifiers() {
               <button
                 type="button"
                 onClick={() => setGroupDraft(groupToDraft(group))}
-                className="min-h-9 rounded-full border border-hairline px-3 text-sm font-medium text-ink hover:bg-ink/5"
+                className="min-h-9 rounded-[var(--radius-md)] border-[1.5px] border-hairline px-3 text-sm font-medium text-ink hover:bg-ink/5"
               >
                 {t('menuAdmin.edit')}
               </button>
@@ -156,7 +156,7 @@ export function AdminModifiers() {
                 type="button"
                 aria-label={t('modifiers.deleteGroupNamed', { name: label(group) })}
                 onClick={() => setConfirm({ kind: 'group', group, usedBy: count })}
-                className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger"
+                className="grid size-9 place-items-center rounded-[var(--radius-md)] text-ink-muted hover:bg-danger/10 hover:text-danger"
               >
                 <Trash2 className="size-4" aria-hidden="true" />
               </button>
@@ -195,7 +195,7 @@ export function AdminModifiers() {
                       type="button"
                       aria-label={t('modifiers.deleteOptionNamed', { name: label(option) })}
                       onClick={() => setConfirm({ kind: 'option', option, group })}
-                      className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger"
+                      className="grid size-9 place-items-center rounded-[var(--radius-md)] text-ink-muted hover:bg-danger/10 hover:text-danger"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
                     </button>
@@ -330,7 +330,7 @@ export function AdminModifiers() {
                     ingredient_qty: event.target.value ? (optionDraft.ingredient_qty ?? 1) : null,
                   })
                 }
-                className="h-13 w-full rounded-[var(--radius-md)] border border-hairline bg-panel px-3.5 text-base text-ink"
+                className="h-13 w-full rounded-[var(--radius-sm)] bg-panel px-3.5 text-base text-ink"
               >
                 <option value="">{t('modifiers.noIngredient')}</option>
                 {ingredients.map((ingredient) => (
