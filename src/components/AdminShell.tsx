@@ -106,7 +106,7 @@ export function AdminShell() {
   }
 
   const iconButton =
-    'grid size-11 shrink-0 place-items-center rounded-[var(--radius-md)] text-white/85 hover:bg-white/12 hover:text-white'
+    'grid size-11 shrink-0 max-[380px]:size-9 place-items-center rounded-[var(--radius-md)] text-white/85 hover:bg-white/12 hover:text-white'
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
@@ -209,7 +209,7 @@ export function AdminShell() {
               onClick={() => void togglePause()}
               aria-pressed={paused}
               className={cx(
-                'ml-2 min-h-11 rounded-[var(--radius-md)] px-4 text-sm font-extrabold whitespace-nowrap transition-colors',
+                'ml-2 min-h-11 rounded-[var(--radius-md)] px-4 text-sm max-[380px]:ml-1 max-[380px]:px-2.5 max-[380px]:text-xs font-extrabold whitespace-nowrap transition-colors',
                 paused ? 'bg-white text-cocoa-900 hover:bg-white/90' : 'bg-brand-500 text-cocoa-900 hover:brightness-95',
               )}
             >

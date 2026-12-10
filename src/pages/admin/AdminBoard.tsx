@@ -138,7 +138,7 @@ function OrderCard({
               aria-label={t('admin.ringAgain')}
               className="w-14 shrink-0 px-0"
             >
-              <BellRing className="size-5" aria-hidden="true" />
+              <BellRing className="size-5 shrink-0" aria-hidden="true" />
             </Button>
           ) : null}
           <button
